@@ -30,13 +30,41 @@ la carpeta de una serie mirando otros torrents del gestor, nunca el disco).
   `dir_template_season`.
 - **Motor:** reutilizar `parse_metadata` y `render_template` de `name_parser`.
 
+## Enfoque recomendado (30 nov 2026)
+
+Revisado el código: con la descarga automática y `auto_move_series`, el bot ya manda
+cada serie nueva a `<new_series_dir>/Título (Año)` (`new_series_folder`), con
+protecciones (`claim_new_series_folder`, `new_series_folder_taken`,
+`new_series_dir_problem`). Por eso conviene plantearlo como **ampliación** de eso, no
+como un sistema aparte: que una plantilla pueda cambiar ese nombre fijo (vacía = igual
+que hoy) y añadir lo que no existe, una **plantilla para películas**.
+
+Lo decidimos nosotros sin preguntar: con categoría automática de qBittorrent manda la
+categoría; si falta un dato, carpeta de siempre; los títulos se limpian con
+`_FOLDER_UNSAFE`, como ya hace el bot; Synology ya crea las carpetas que faltan.
+
 ## Preguntas abiertas para el autor
 
-1. ¿En el bot o en `name-parser` (compartido con DropBot)? `validate_template` rechaza
-   la `/` (`invalid_char`): hace falta un validador de rutas que además limpie los
-   valores (un título «AC/DC» no puede crear subcarpetas).
-2. «Carpeta de series nuevas» (`new_series_dir`) ya es una plantilla fija
-   (`<carpeta>/{titulo}[ ({año})]`): ¿conviven o las plantillas la sustituyen?
+1. ¿Le encaja como ampliación de «Carpeta de series nuevas» más una plantilla para
+   películas?
+2. ¿Subcarpeta de temporada (`Series/{titulo}/Temporada {temporada}`) sí o no? Complica
+   reconocer la carpeta de la serie; se puede dejar fuera al principio.
+3. ¿En el bot o en `name-parser` (compartido con DropBot)? `validate_template` rechaza
+   la `/` (`invalid_char`). Recomendación: en el bot.
+
+Borrador del mensaje de Telegram (si hace falta insistir):
+
+> ¡Hola! Sobre lo de las plantillas de carpeta que te comenté: he estado mirando cómo
+> funciona «Carpeta de series nuevas» y creo que encaja mejor como ampliación de eso que
+> como algo aparte. Antes de ponerme, tres preguntas rápidas:
+> 1. ¿Te parece bien que se pueda cambiar con una plantilla el nombre `Título (Año)` de
+>    las series nuevas (si no se toca, sigue igual) y añadir una plantilla parecida para
+>    películas?
+> 2. ¿Incluimos subcarpeta por temporada (`Series/{titulo}/Temporada {temporada}`) o lo
+>    dejamos fuera para empezar?
+> 3. ¿Lo hago todo en el bot o prefieres que la parte de validar rutas vaya en name-parser?
+>
+> Si te encaja, te lo mando en un PR pequeño, con su batería de pruebas.
 
 ## Cómo hacer el pull request
 

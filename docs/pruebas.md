@@ -40,5 +40,11 @@ LOCALE_PATH=./locale .venv/bin/python test_callbacks.py
 
 - **30 nov 2026:** se instalaron las dependencias en un entorno aislado (Python 3.12) y
   se importaron bien `telebot`, `transmission_rpc`, `name_parser` y `telemetry`.
-  **Las baterías no se llegaron a ejecutar**: los permisos de la sesión bloquearon
-  lanzar código descargado de un tercero. Queda pendiente (ver `PLAN.md`).
+  Las baterías no se llegaron a ejecutar: los permisos de la sesión bloquearon
+  lanzar código descargado de un tercero.
+- **30 nov 2026 (v1.16.6):** las seis baterías sin conexión pasan, en unos 45 s en total:
+  `test_clients` 319 comprobaciones, `test_synology` 328, `test_auto_mover` 310,
+  `test_monitor` 2.028, `test_callbacks` 7.926 pantallas y `test_series_dirs` 592. Los
+  `WARNING` que salen son esperados: las pruebas simulan fallos a propósito. Las baterías
+  `*_live.py` no se han lanzado (necesitan un gestor de usar y tirar, p. ej. Transmission
+  en Docker).

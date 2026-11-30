@@ -1,8 +1,8 @@
 # Propuesta: plantillas de directorio
 
 Funcionalidad que se quiere añadir al bot original y proponer al autor con un pull
-request. **Estado (30 nov 2026):** idea enviada al autor por Telegram; a la espera de
-su respuesta antes de programar nada.
+request. **Estado (1 dic 2026):** idea enviada al autor por Telegram el 30 nov; diseño
+cerrado por nuestra parte; a la espera de su respuesta antes de programar nada.
 
 ## La idea
 
@@ -39,6 +39,37 @@ protecciones (`claim_new_series_folder`, `new_series_folder_taken`,
 como un sistema aparte: que una plantilla pueda cambiar ese nombre fijo (vacía = igual
 que hoy) y añadir lo que no existe, una **plantilla para películas**.
 
+**Imprescindible (decidido el 1 dic 2026):** subcarpetas por temporada
+(`Series/{titulo}/Temporada {temporada}`) y películas agrupadas por año
+(`Peliculas/{año}`). No se dejan para más adelante. Por eso la plantilla admite `/`
+para separar niveles (nunca `..` ni una `/` al principio: siempre va dentro de la
+carpeta principal elegida con botones), y el bot valida cada trozo por separado con
+`validate_template`, sin tocar `name-parser`. El bot ya entiende las carpetas de
+temporada de una serie que tiene episodios (`_series_root`; `_retarget_season` en
+`name-parser` manda la temporada 14 a `Temporada 14`, junto a `Temporada 13`): falta
+crearlas para las series nuevas y lo de las películas por año.
+
+**Configurable (1 dic 2026):** las subcarpetas son solo lo que el usuario escribe en la
+plantilla (`{titulo}/Temporada {temporada}`, `{titulo}/Season {temporada.2}`,
+`{año}/{titulo} ({año})`…), editable desde el menú de plantillas de carpeta. Por
+defecto, vacías: todo igual que hoy.
+
+**Torrents con carpeta propia (1 dic 2026):** no se sacan los vídeos de la carpeta del
+torrent (Transmission y Download Station solo renombran en el sitio: `rename_torrent`,
+`rename_file` y `rename_folder` nunca cambian un archivo de carpeta). En su lugar, la
+carpeta del torrent hace de **último nivel** de la plantilla: se guarda en el nivel
+anterior y se renombra con `rename_torrent`. Pack de temporada: en `Series/The Bear`,
+carpeta renombrada a `Temporada 2`. Película: en `Peliculas/1999`, carpeta renombrada a
+`The Matrix (1999)`. Sin carpeta (un episodio suelto): la ruta completa y el archivo
+dentro. Si el último nivel ya existe (`Temporada 2` con episodios sueltos), no se
+renombra: el torrent va dentro de esa carpeta con la suya.
+
+**Fuera de este pull request (1 dic 2026):** buscar las carpetas que ya existen en el
+disco (montando la biblioteca en el contenedor del bot, de solo lectura) o
+preguntándoselo a Plex o Jellyfin. Hoy el bot solo conoce las carpetas por el gestor y
+los favoritos. Posible segundo pull request si el autor acepta este; mientras, la
+plantilla tiene que dar los mismos nombres que las carpetas existentes.
+
 Lo decidimos nosotros sin preguntar: con categoría automática de qBittorrent manda la
 categoría; si falta un dato, carpeta de siempre; los títulos se limpian con
 `_FOLDER_UNSAFE`, como ya hace el bot; Synology ya crea las carpetas que faltan.
@@ -47,10 +78,10 @@ categoría; si falta un dato, carpeta de siempre; los títulos se limpian con
 
 1. ¿Le encaja como ampliación de «Carpeta de series nuevas» más una plantilla para
    películas?
-2. ¿Subcarpeta de temporada (`Series/{titulo}/Temporada {temporada}`) sí o no? Complica
-   reconocer la carpeta de la serie; se puede dejar fuera al principio.
+2. Las subcarpetas de temporada y las películas por año van incluidas (requisito
+   nuestro). ¿Le parece bien cómo se comportan con lo que ya hace el bot?
 3. ¿En el bot o en `name-parser` (compartido con DropBot)? `validate_template` rechaza
-   la `/` (`invalid_char`). Recomendación: en el bot.
+   la `/` (`invalid_char`). Recomendación: en el bot, validando cada trozo por separado.
 
 Borrador del mensaje de Telegram (si hace falta insistir):
 
@@ -60,8 +91,9 @@ Borrador del mensaje de Telegram (si hace falta insistir):
 > 1. ¿Te parece bien que se pueda cambiar con una plantilla el nombre `Título (Año)` de
 >    las series nuevas (si no se toca, sigue igual) y añadir una plantilla parecida para
 >    películas?
-> 2. ¿Incluimos subcarpeta por temporada (`Series/{titulo}/Temporada {temporada}`) o lo
->    dejamos fuera para empezar?
+> 2. Me gustaría que la plantilla pudiera crear subcarpetas: por temporada
+>    (`Series/{titulo}/Temporada {temporada}`) y películas por año (`Peliculas/{año}`).
+>    He visto que el bot ya reconoce las carpetas de temporada; ¿te encaja?
 > 3. ¿Lo hago todo en el bot o prefieres que la parte de validar rutas vaya en name-parser?
 >
 > Si te encaja, te lo mando en un PR pequeño, con su batería de pruebas.

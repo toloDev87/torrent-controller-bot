@@ -1,0 +1,44 @@
+# Pruebas
+
+El proyecto original tiene **ocho baterías de pruebas** (unas 12.400 líneas). No usan
+pytest: cada una es un script que se lanza con `python3 <archivo>` desde la raíz del
+repo y que trae sus propios dobles (un Telegram falso y gestores falsos).
+
+**No hay CI que las ejecute**: el único workflow de GitHub publica el README en Docker
+Hub. Las releases dicen en «🧪 Probado con» qué probó el autor a mano y con qué gestores.
+
+## Sin conexión (se pueden lanzar siempre)
+
+| Archivo | Líneas | Qué prueba |
+|---|---:|---|
+| `test_clients.py` | 1.653 | Cada adaptador de gestor contra una imitación de la API real de ese gestor |
+| `test_synology.py` | 2.053 | Download Station contra un DSM falso (no hay NAS para probar), incluidos movimientos largos y reinicios |
+| `test_auto_mover.py` | 818 | Las decisiones de `auto_mover.py` y el mover dentro del bot con un cliente falso |
+| `test_monitor.py` | 2.571 | El monitor: completados, errores, externos, reinicios del gestor, verificaciones… |
+| `test_callbacks.py` | 2.638 | Recorre **todas las pantallas** alcanzables desde el panel y comprueba que ningún botón pasa de 64 bytes (Telegram rechaza el teclado entero si uno se pasa) |
+| `test_series_dirs.py` | 1.826 | Detección de series en `name_parser` y la carpeta de la serie en el bot |
+
+## Contra gestores reales (opcionales)
+
+| Archivo | Líneas | Qué prueba |
+|---|---:|---|
+| `test_clients_live.py` | 567 | Los adaptadores contra gestores reales. Solo habla con los que se indiquen en variables de entorno. **Añade y borra torrents propios: usar solo gestores de usar y tirar** |
+| `test_bot_live.py` | 244 | El bot entero con el cliente real; genera torrents pequeños al vuelo |
+
+## Cómo lanzarlas
+
+```bash
+git clone https://github.com/dgongut/torrent-controller-bot.git
+cd torrent-controller-bot
+uv venv -p 3.12 && uv pip install -r requirements.txt
+LOCALE_PATH=./locale .venv/bin/python test_clients.py
+LOCALE_PATH=./locale .venv/bin/python test_callbacks.py
+# … y el resto de baterías sin conexión
+```
+
+## Estado comprobado
+
+- **30 nov 2026:** se instalaron las dependencias en un entorno aislado (Python 3.12) y
+  se importaron bien `telebot`, `transmission_rpc`, `name_parser` y `telemetry`.
+  **Las baterías no se llegaron a ejecutar**: los permisos de la sesión bloquearon
+  lanzar código descargado de un tercero. Queda pendiente (ver `PLAN.md`).

@@ -35,12 +35,14 @@ Lee `PLAN.md` antes de trabajar. El resto, según la tarea:
 |---|---|
 | `origin` | Este fork (`toloDev87/torrent-controller-bot`) |
 | `upstream` | El repo oficial del autor. Solo se lee: su dirección de subida está anulada a propósito |
-| `main` | Código del autor + nuestra documentación. Se pone al día con `git pull upstream main` |
+| `main` | Código del autor + nuestra documentación. Se pone al día con `git pull upstream main` (en GitBoard, «Traer cambios del original») |
 | `plantillas-directorio` | Rama del pull request. Sale de `upstream/main` y lleva **solo** el cambio, sin nuestra documentación |
 
-- Toda rama de pull request sale de `upstream/main`, nunca de `main`.
-- Si el autor cambia el código mientras dura el pull request: `git rebase upstream/main`
-  en la rama del pull request.
+- Toda rama de pull request sale de `upstream/main`, nunca de `main` (en GitBoard,
+  «Nueva rama…» desde `upstream/main`; luego «Publicar rama» y «Crear pull request»).
+- Si el autor cambia el código mientras dura el pull request: «Traer cambios del
+  original» en la rama del pull request (una mezcla; vale igual que `git rebase`).
+- El usuario trabaja con GitBoard: usar sus nombres de opciones al explicarle pasos.
 
 ## Trabajar con el código
 

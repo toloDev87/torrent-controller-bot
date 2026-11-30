@@ -41,7 +41,6 @@ Lee `PLAN.md` antes de trabajar. El resto, según la tarea:
 - Toda rama de pull request sale de `upstream/main`, nunca de `main`.
 - Si el autor cambia el código mientras dura el pull request: `git rebase upstream/main`
   en la rama del pull request.
-- `estudio-antiguo` (solo local): la historia de cuando el repo era solo documentación.
 
 ## Trabajar con el código
 

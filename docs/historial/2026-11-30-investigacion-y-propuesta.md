@@ -32,6 +32,6 @@
 - El repo anterior de GitHub `toloDev87/torrent-controller-bot` lo había creado GitBoard
   vacío y no era un fork, así que no servía para pull requests: el usuario lo borró.
 - El 30-11-2026 se creó el **fork real** con el mismo nombre (topic `cat-bots`) y esta
-  carpeta pasó a ser ese fork: `main` = código del autor + esta documentación. La
-  historia anterior quedó en la rama local `estudio-antiguo`. El `README.md` propio se
-  quitó (queda el del autor). Los datos del servidor se pasaron al repo del servidor.
+  carpeta pasó a ser ese fork: `main` = código del autor + esta documentación. Los dos
+  commits anteriores (solo documentación) se descartaron, porque todo su contenido pasó
+  al fork o al repo del servidor. El `README.md` propio se quitó (queda el del autor).

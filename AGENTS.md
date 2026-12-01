@@ -26,7 +26,7 @@ Lee `PLAN.md` antes de trabajar. El resto, según la tarea:
 | `docs/pruebas.md` | Las ocho baterías de pruebas y cómo lanzarlas |
 | `docs/seguridad-y-privacidad.md` | Autorización, token, telemetría y recomendaciones |
 | `docs/observaciones.md` | Riesgos, incoherencias y fallos encontrados en la revisión |
-| `docs/plantillas-de-directorio.md` | Propuesta para el autor: diseño, preguntas abiertas y cómo hacer el pull request |
+| `docs/plantillas-de-directorio.md` | Plantillas de carpeta: qué hace, código de la rama, pendientes del pull request y preguntas al autor |
 | `docs/historial/` | Lo cerrado: investigación y decisiones |
 
 ## Ramas y remotos

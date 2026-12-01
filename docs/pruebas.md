@@ -48,3 +48,7 @@ LOCALE_PATH=./locale .venv/bin/python test_callbacks.py
   `WARNING` que salen son esperados: las pruebas simulan fallos a propósito. Las baterías
   `*_live.py` no se han lanzado (necesitan un gestor de usar y tirar, p. ej. Transmission
   en Docker).
+- **1 dic 2026 (rama `plantillas-directorio`):** las seis pasan con las plantillas de
+  carpeta. `test_series_dirs` sube a 740 comprobaciones (148 nuevas, sección «4. FOLDER
+  TEMPLATES») y `test_callbacks` recorre 7.961 pantallas. Las pruebas nuevas fallan si
+  se rompe el código a propósito. Sigue sin probarse contra un gestor real.

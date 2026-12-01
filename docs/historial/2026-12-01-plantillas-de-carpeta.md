@@ -45,3 +45,25 @@ Station sin que el torrent deje de compartirse (solo renombran en el sitio).
 - Los nombres se limpian con `_FOLDER_UNSAFE`, como ya hacía el bot.
 - Si el gestor no puede crear la carpeta, se descarga donde iba y el mensaje lo dice.
 - Si la carpeta ya existe en el disco, el gestor la usa: no da error.
+
+## Revisión del código antes del pull request (1 dic, commit `6941ffa`)
+
+Revisión de la rama frente a `upstream/main`: sigue el estilo del autor (tabuladores,
+comentarios que explican el porqué, nombres de botón cortos, reutiliza sus protecciones)
+y no hacía falta optimizar nada. Cambios hechos:
+
+- **Películas: `{año}` por defecto** (antes `{titulo} ({año})`). Casi todas las películas
+  traen su propia carpeta, y con el título por defecto quedaba
+  `/PELIS/The Matrix (1999)/The.Matrix.1999…/`. Con `{año}` no se repite nada y es lo que
+  quería el usuario. Se descartó la alternativa de quitar el último nivel de la plantilla
+  cuando el torrent trae carpeta: con `{año}` no hace falta.
+- **Ajustes en los dos modos.** Las carpetas y plantillas solo se veían con la descarga
+  automática, pero el ✨ solo sale en el modo «preguntando»: había que activar,
+  configurar y desactivar. Ahora salen también en ese modo. Obligó a cambiar una prueba
+  del autor (ver `../plantillas-de-directorio.md`).
+- **Retoques de nuestro código:** `movie_folder` pasa a `movie_target` y devuelve
+  `(carpeta, título)`, como `series_target`, para no analizar el nombre dos veces; nueva
+  `series_dir_fields`, común a `new_series_levels` y `dir_template_problem`.
+- **Se deja como está:** el ✨ a mano de una serie nueva no mira si ya hay un pack de
+  ella en la carpeta (caso raro y solo es una sugerencia), y los nombres de función «de
+  series» que se reutilizan para películas (diff más pequeño en código ajeno).

@@ -52,3 +52,8 @@ LOCALE_PATH=./locale .venv/bin/python test_callbacks.py
   carpeta. `test_series_dirs` sube a 740 comprobaciones (148 nuevas, sección «4. FOLDER
   TEMPLATES») y `test_callbacks` recorre 7.961 pantallas. Las pruebas nuevas fallan si
   se rompe el código a propósito. Sigue sin probarse contra un gestor real.
+- **2 dic 2026 (rama `plantillas-directorio`, menú nuevo):** las seis pasan.
+  `test_series_dirs` sube a 844 comprobaciones y `test_callbacks` recorre 7.971 pantallas.
+  Con `LANGUAGE=EN`, `test_callbacks` da dos fallos, también antes de este cambio: espera
+  `T1` (temporada) y en inglés sale `S1` (season). Es solo la prueba y no se toca. Sigue
+  sin probarse contra un gestor real.

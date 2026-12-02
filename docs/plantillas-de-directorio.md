@@ -1,23 +1,41 @@
 # Propuesta: plantillas de carpeta
 
-Funcionalidad que se propone al autor con un pull request. **Estado (1 dic 2026):**
-programada y revisada en la rama `plantillas-directorio` (commits `8a5506e` y `6941ffa`,
-ya subidos) y probada sin conexión. Falta probarla con un gestor real y abrir el pull request. El autor no ha
-contestado todavía al mensaje del 30 nov. Cómo se llegó aquí y lo descartado:
-[`historial/2026-12-01-plantillas-de-carpeta.md`](historial/2026-12-01-plantillas-de-carpeta.md).
+Funcionalidad que se propone al autor con un pull request. **Estado (2 dic 2026):**
+programada en la rama `plantillas-directorio` (commits `8a5506e`, `6941ffa` y `434b29b`,
+ya subidos) y probada sin conexión. Falta probar el menú nuevo con un gestor real y abrir
+el pull request. El autor no ha contestado todavía al mensaje del 30 nov. Cómo se llegó aquí:
+[diseño (1 dic)](historial/2026-12-01-plantillas-de-carpeta.md) y
+[menú (2 dic)](historial/2026-12-02-menu-donde-se-guarda.md).
 
 ## Qué hace
 
-En `/settings` → 📥 Al añadir, en los dos modos. Con la descarga automática, la carpeta
-se usa directamente; en el modo «preguntando», sale la primera con ✨. En este modo la
-pantalla muestra «Carpeta de series nuevas» y «Carpeta de películas» (con «sin fijar» si
-no hay ninguna) y sus plantillas; las opciones propias del modo automático siguen ocultas.
+En `/settings` → **📂 Dónde se guarda** (antes «📥 Al añadir»).
 
-| Ajuste | Por defecto | Ejemplo |
-|---|---|---|
-| ✏️ Plantilla de carpeta de series (debajo de «Carpeta de series nuevas») | `{title}[ ({year})]`, lo de siempre | `{titulo}/Temporada {temporada}` → `/ssd/SERIES/The Bear/Temporada 3` |
-| 🎬 Carpeta de películas | Sin fijar (no hace nada) | `/media/PELIS` |
-| ✏️ Plantilla de carpeta de películas | `{year}`, una carpeta por año | `{titulo} ({año})` → `/media/PELIS/The Matrix (1999)` |
+| Pantalla | Qué tiene |
+|---|---|
+| Dónde se guarda | «Automático» o «Preguntarme», y una línea con la carpeta de cada cosa |
+| 📺 Series | Cambiar carpeta, cambiar orden, guardar cada serie en su carpeta y «También lo añadido fuera del bot» |
+| 🎬 Películas | Cambiar carpeta y cambiar orden |
+| 📦 Lo demás (solo en automático) | La carpeta y, si el gestor las usa, la categoría |
+
+- **Automático:** usa la carpeta directamente. **Preguntarme:** la ofrece la primera, con ✨.
+- **Con «Guardar cada serie en su carpeta» apagado,** en automático las series van con lo
+  demás y el resto de sus botones se oculta.
+- **«Cambiar orden» sale al elegir carpeta.** Sin carpeta de películas no cambia nada.
+- **Si hay una categoría automática,** ella decide la carpeta de todo lo que se añade
+  desde el bot. La pantalla lo avisa.
+
+En «Cambiar orden» se elige un ejemplo:
+
+| Series | Películas |
+|---|---|
+| `Breaking Bad (2008)` (por defecto) | `1999` (por defecto) |
+| `Breaking Bad (2008)/Season 1` | `The Matrix (1999)` |
+| ✏️ Personalizado | `1999/The Matrix (1999)` |
+| | ✏️ Personalizado |
+
+Los campos se aceptan en español e inglés (`{año}` y `{year}` son lo mismo). Se muestran
+en el idioma del bot. En «Personalizado»:
 
 - `/` separa carpetas. Campos: `{titulo}`, `{año}` y, en series, `{temporada}`
   (`{temporada.2}` → `01`). Los corchetes, como en las de renombrado.
@@ -34,25 +52,28 @@ no hay ninguna) y sus plantillas; las opciones propias del modo automático sigu
 
 ## Código (rama `plantillas-directorio`)
 
-- `torrent-controller-bot.py`: sección `FOLDER TEMPLATES` (`validate_dir_template`,
-  `render_dir_levels`, `series_dir_fields`, `new_series_levels`, `movie_fields`,
-  `movie_target`, `dir_template_problem`); `add_context` manda las películas;
-  `add_suggestions` pone el ✨; `build_settings_add` usa `add_new_series_dir_rows` y
-  `add_movie_dir_rows` en los dos modos; pantallas `movDir*` y `dirTpl*`;
-  `template_error_text` sale del manejo de texto.
+- `torrent-controller-bot.py`, sección `FOLDER TEMPLATES`: `validate_dir_template`,
+  `render_dir_levels`, `movie_target`, `dir_template_problem`… Los órdenes ofrecidos están
+  en `DIR_TEMPLATE_PRESETS`; `canonical_template` y `localized_template` cambian el idioma
+  de los campos. `add_context` manda las películas y `add_suggestions` pone el ✨.
+- Pantallas: `build_settings_add`, `build_settings_add_series`, `build_settings_add_movies`,
+  `build_settings_add_other` y `build_dir_order`. Botones nuevos: `addMode`, `movDir*` y
+  `dirTpl*`.
 - `bot_settings.py`: `new_series_template`, `movie_dir`, `movie_dir_template`.
-- `locale/*.json`: 27 textos nuevos en los dos idiomas.
-- `test_series_dirs.py`: sección «4. FOLDER TEMPLATES» (160 comprobaciones; la batería
-  entera, 752). **Se ha cambiado una prueba del autor:** «without the automatic download
-  its options are hidden» comprobaba que en el modo «preguntando» no sale ninguna opción;
-  ahora admite las dos carpetas de plantilla. Hay que decírselo en el pull request.
+- `locale/*.json`: textos nuevos en los dos idiomas. Se quitan los del menú viejo.
+- `test_series_dirs.py`: sección «4. FOLDER TEMPLATES» (la batería entera, 844
+  comprobaciones). **Cambian varias pruebas del autor:** las de las pantallas de ajustes de
+  esta parte. Hay que decírselo en el pull request.
 - `README.md` y `README.en.md`: apartado «Plantillas de carpeta» y línea en la lista.
 - Sin tocar `VERSION` ni la telemetría, y sin tocar `name-parser`.
 
 ## Pendiente antes del pull request
 
 1. **Probar con un Transmission de usar y tirar** (nunca el de uso diario) y en Telegram:
-   series nuevas con temporada, película con `{año}`, ↩️ Deshacer y el ✨ a mano.
+   - El menú: los dos modos, las pantallas y cada orden. Ningún `/Season` en azul.
+   - Series nuevas por temporada y películas por año.
+   - ↩️ Deshacer y el ✨ a mano.
+   - Que los ajustes guardados antes del cambio se conserven.
 2. Si el autor ha cambiado el código mientras tanto: «Traer cambios del original» en la
    rama y volver a pasar las seis baterías.
 3. Abrir el pull request en GitBoard («Crear pull request»), título en español,
@@ -63,13 +84,16 @@ no hay ninguna) y sus plantillas; las opciones propias del modo automático sigu
 1. ¿Le encaja como ampliación de «Carpeta de series nuevas» más una carpeta de películas?
 2. La validación de rutas está en el bot, trozo a trozo con `validate_template`, sin
    tocar `name-parser`. ¿Le parece bien así?
-3. En el modo «preguntando», la pantalla de ajustes enseña ahora las dos carpetas y sus
-   plantillas (antes no salía ninguna opción). ¿Le parece bien, o prefiere otro sitio?
+3. Hemos rehecho su menú «Al añadir» por tipo de descarga. ¿Le parece bien, o prefiere el
+   suyo con solo los botones nuevos?
 
 Borrador del mensaje de Telegram:
 
 > ¡Hola! Ya tengo lista la idea de las plantillas de carpeta, como ampliación de
-> «Carpeta de series nuevas»: una plantilla para el nombre de la carpeta de cada serie
-> nueva (también con subcarpeta por temporada, `{titulo}/Temporada {temporada}`) y una
-> carpeta de películas con su plantilla (por ejemplo `{año}`). Vacías, todo sigue igual.
-> Pasa tus seis baterías y he añadido pruebas en `test_series_dirs.py`. ¿Te mando el PR?
+> «Carpeta de series nuevas»: cada serie nueva puede ir a su carpeta, también por temporada,
+> y las películas a la suya, por ejemplo por año. El orden se elige con un botón o se escribe.
+> Para que quepa todo, he cambiado el menú «Al añadir»: ahora es «Dónde se guarda», con
+> Series, Películas y Lo demás. Los ajustes guardados se conservan. Cambian varias pruebas
+> tuyas de ese menú en `test_series_dirs.py`, y he añadido otras. Pasan tus seis baterías.
+> Por cierto, `test_callbacks.py` da dos fallos con `LANGUAGE=EN`, porque espera `T1` y en
+> inglés sale `S1`. El bot funciona bien; es solo la prueba. ¿Te mando el PR?

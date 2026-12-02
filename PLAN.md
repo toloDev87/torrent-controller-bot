@@ -1,21 +1,18 @@
 # torrent-controller-bot — Estado actual
 
 > Solo el presente. Mapa de la documentación en [`AGENTS.md`](AGENTS.md). Lo último
-> cerrado, en [`docs/historial/2026-12-01-plantillas-de-carpeta.md`](docs/historial/2026-12-01-plantillas-de-carpeta.md).
+> cerrado, en [`docs/historial/2026-12-02-menu-donde-se-guarda.md`](docs/historial/2026-12-02-menu-donde-se-guarda.md).
 
-**Fecha:** 1 de diciembre de 2026
+**Fecha:** 2 de diciembre de 2026
 
-**Estado:** las **plantillas de carpeta** están programadas y revisadas en la rama
-`plantillas-directorio` (último commit `6941ffa`, subida): plantilla para las series
-nuevas (también con subcarpeta por temporada) y carpeta de películas, una por año por
-defecto (`{año}`). Los ajustes salen en los dos modos (automático y preguntando). Pasan
-las seis baterías sin conexión. Falta probarlo con un gestor real y abrir el pull
-request. El autor aún no ha contestado al mensaje del 30 nov. Detalle en
-`docs/plantillas-de-directorio.md`.
+**Estado:** las **plantillas de carpeta** y su menú nuevo, «📂 Dónde se guarda», están
+hechos en la rama `plantillas-directorio` (último commit `434b29b`, subida). Pasan las
+seis baterías sin conexión. Falta probar el menú nuevo en Telegram con un gestor real y
+abrir el pull request. El autor aún no ha contestado al mensaje del 30 nov.
 
-**Repo:** esta carpeta es ya el **fork** `toloDev87/torrent-controller-bot` (público,
-topic `cat-bots`). `main` = código del autor + nuestra documentación; `upstream` = el
-repo oficial. Ramas y reglas en `AGENTS.md`.
+**Repo:** esta carpeta es el **fork** `toloDev87/torrent-controller-bot` (público, topic
+`cat-bots`). `main` = código del autor + nuestra documentación; `upstream` = el repo
+oficial. Ramas y reglas en `AGENTS.md`.
 
 ## Siguiente paso
 
@@ -23,8 +20,7 @@ repo oficial. Ramas y reglas en `AGENTS.md`.
    qué probar en `docs/plantillas-de-directorio.md`). En este Mac no hay Docker ni
    Homebrew: recomendado montarlo aparte en el servidor, solo para pruebas.
 2. Escribir al autor (borrador en `docs/plantillas-de-directorio.md`) y abrir el pull
-   request desde GitBoard. Avisarle de que se ha cambiado una prueba suya (ver ese
-   documento).
+   request desde GitBoard. Avisarle de que cambian su menú y varias de sus pruebas.
 
 ## Pendientes
 

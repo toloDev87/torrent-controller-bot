@@ -57,3 +57,7 @@ LOCALE_PATH=./locale .venv/bin/python test_callbacks.py
   Con `LANGUAGE=EN`, `test_callbacks` da dos fallos, también antes de este cambio: espera
   `T1` (temporada) y en inglés sale `S1` (season). Es solo la prueba y no se toca. Sigue
   sin probarse contra un gestor real.
+- **2 dic 2026 (rama `plantillas-directorio`, commit `0711f7a`):** las seis pasan.
+  `test_series_dirs` sube a 869 comprobaciones y `test_callbacks` recorre 7.971 pantallas.
+  Con `LANGUAGE=EN`, `test_series_dirs` da cuatro fallos, los mismos que antes de este
+  commit. Las baterías no se han lanzado contra un gestor real.

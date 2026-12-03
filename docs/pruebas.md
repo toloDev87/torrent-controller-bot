@@ -61,3 +61,9 @@ LOCALE_PATH=./locale .venv/bin/python test_callbacks.py
   `test_series_dirs` sube a 869 comprobaciones y `test_callbacks` recorre 7.971 pantallas.
   Con `LANGUAGE=EN`, `test_series_dirs` da cuatro fallos, los mismos que antes de este
   commit. Las baterías no se han lanzado contra un gestor real.
+- **3 dic 2026 (rama `plantillas-directorio`, commit `0711f7a`):** las seis pasan con
+  `LANGUAGE=ES`, con los mismos números. Con `LANGUAGE=EN`, los dos fallos de
+  `test_callbacks` también salen en el código del autor; los cuatro de `test_series_dirs`
+  son de comprobaciones nuestras, que esperan textos en español (en el original pasa). Los
+  resultados que da el bot ahí son los correctos en inglés. Probado a mano en Telegram con Transmission; las
+  baterías `*_live.py` siguen sin lanzarse.

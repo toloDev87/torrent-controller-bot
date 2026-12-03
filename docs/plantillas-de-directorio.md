@@ -1,12 +1,13 @@
 # Propuesta: plantillas de carpeta
 
-Funcionalidad que se propone al autor con un pull request. **Estado (2 dic 2026):**
-programada en la rama `plantillas-directorio` (commits `8a5506e`, `6941ffa`, `434b29b`
-y `0711f7a`, ya subidos) y probada sin conexión. Falta probar el menú nuevo con un gestor real y abrir
-el pull request. El autor no ha contestado todavía al mensaje del 30 nov. Cómo se llegó aquí:
+Funcionalidad que se propone al autor. **Estado (3 dic 2026):** enviada en el pull request
+[dgongut/torrent-controller-bot#1](https://github.com/dgongut/torrent-controller-bot/pull/1),
+desde la rama `plantillas-directorio` (commits `8a5506e`, `6941ffa`, `434b29b` y `0711f7a`).
+Probada en Telegram con Transmission. Falta la respuesta del autor. Cómo se llegó aquí:
 [diseño (1 dic)](historial/2026-12-01-plantillas-de-carpeta.md),
-[menú (2 dic)](historial/2026-12-02-menu-donde-se-guarda.md) y
-[textos y ✅ (2 dic)](historial/2026-12-02-textos-y-marca-de-donde-se-guarda.md).
+[menú (2 dic)](historial/2026-12-02-menu-donde-se-guarda.md),
+[textos y ✅ (2 dic)](historial/2026-12-02-textos-y-marca-de-donde-se-guarda.md) y
+[pruebas y envío (3 dic)](historial/2026-12-03-pruebas-y-envio-del-pull-request.md).
 
 ## Qué hace
 
@@ -53,7 +54,8 @@ en el idioma del bot. En «Personalizado»:
 - **A mano:** la carpeta de la plantilla sale la primera, con ✨.
 - **Carpeta propia del torrent:** se queda dentro de la de la plantilla. Con `{año}`, un
   torrent que trae solo el vídeo queda en `/media/PELIS/1999/Película.mkv`; uno con
-  carpeta conserva la suya (con nombre limpio si está el renombrado automático).
+  carpeta conserva la suya (con nombre limpio si está el renombrado automático). Por eso un
+  pack de temporada puede quedar en `Serie/Season 1/Serie - Season 1/` (limitación conocida).
 
 ## Código (rama `plantillas-directorio`)
 
@@ -72,33 +74,17 @@ en el idioma del bot. En «Personalizado»:
 - `README.md` y `README.en.md`: apartado «Plantillas de carpeta» y línea en la lista.
 - Sin tocar `VERSION` ni la telemetría, y sin tocar `name-parser`.
 
-## Pendiente antes del pull request
+## Mientras el pull request esté abierto
 
-1. **Probar con un Transmission de usar y tirar** (nunca el de uso diario) y en Telegram:
-   - El menú: los dos modos, las pantallas y cada ejemplo de subcarpetas, con el ✅ en lo elegido. Ningún `/Season` en azul.
-   - Series nuevas por temporada y películas por año.
-   - ↩️ Deshacer y el ✨ a mano.
-   - Que los ajustes guardados antes del cambio se conserven.
-2. Si el autor ha cambiado el código mientras tanto: «Traer cambios del original» en la
-   rama y volver a pasar las seis baterías.
-3. Abrir el pull request en GitBoard («Crear pull request»), título en español,
-   contando qué se probó («🧪 Probado con…», como hace él).
+- Los cambios que pida el autor se hacen en la rama; al subirlos, se actualiza solo.
+- Si el autor cambia su código: «Traer cambios del original» en la rama y volver a pasar
+  las seis baterías.
+- No borrar la rama.
 
-## Preguntas para el autor (en el pull request o por Telegram)
+## Preguntas hechas al autor (en el pull request)
 
 1. ¿Le encaja como ampliación de «Carpeta de series nuevas» más una carpeta de películas?
 2. La validación de rutas está en el bot, trozo a trozo con `validate_template`, sin
    tocar `name-parser`. ¿Le parece bien así?
 3. Hemos rehecho su menú «Al añadir» por tipo de descarga. ¿Le parece bien, o prefiere el
    suyo con solo los botones nuevos?
-
-Borrador del mensaje de Telegram:
-
-> ¡Hola! Ya tengo lista la idea de las plantillas de carpeta, como ampliación de
-> «Carpeta de series nuevas»: cada serie nueva puede ir a su carpeta, también por temporada,
-> y las películas a la suya, por ejemplo por año. Las subcarpetas se eligen con un botón o se escriben.
-> Para que quepa todo, he cambiado el menú «Al añadir»: ahora es «Dónde se guarda», con
-> Series, Películas y Lo demás. Los ajustes guardados se conservan. Cambian varias pruebas
-> tuyas de ese menú en `test_series_dirs.py`, y he añadido otras. Pasan tus seis baterías.
-> Por cierto, `test_callbacks.py` da dos fallos con `LANGUAGE=EN`, porque espera `T1` y en
-> inglés sale `S1`. El bot funciona bien; es solo la prueba. ¿Te mando el PR?

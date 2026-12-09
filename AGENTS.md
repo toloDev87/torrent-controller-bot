@@ -37,7 +37,6 @@ Lee `PLAN.md` antes de trabajar. El resto, según la tarea:
 | `origin` | Este fork (`toloDev87/torrent-controller-bot`) |
 | `upstream` | El repo oficial del autor. Solo se lee: su dirección de subida está anulada a propósito |
 | `main` | La versión propia: código del autor + nuestros cambios + documentación |
-| `plantillas-directorio` | Rama del pull request cerrado. Ya se puede borrar |
 
 - **Traer una versión nueva del autor:** «Traer cambios del original» en `main` (una
   mezcla), cuando interese, no con cada versión. Resolver los choques y pasar las seis

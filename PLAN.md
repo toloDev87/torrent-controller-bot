@@ -30,7 +30,6 @@ remotos y reglas en `AGENTS.md`.
 - Un magnet añadido **fuera** del bot no se recoloca si trae carpeta propia: queda una
   carpeta más adentro (`The Matrix (1999)/The.Matrix…/`).
 - Opcional: contestar al autor ofreciendo un pull request pequeño solo con lo de ✨.
-- La rama `plantillas-directorio` ya se puede borrar (el pull request está cerrado).
 - Telemetría del autor activada por defecto: decidir si se pone `TELEMETRY=false` en el
   servidor.
 - Buscar las carpetas que ya existen en el disco: idea aparcada (historial del 1 dic).

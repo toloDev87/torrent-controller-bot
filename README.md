@@ -41,6 +41,7 @@ Lleva el control de tu gestor de torrents desde un único lugar.
 - ✅ Renombrado automático al añadir un torrent, opcionalmente también de las subcarpetas y archivos que contiene y de los torrents añadidos fuera del bot (activable desde los ajustes)
 - ✅ Sustituir una versión anterior: si el nombre que le toca a una descarga ya lo tiene otro torrent, al terminar te ofrece borrar el anterior (con sus datos) y quedarte con el nuevo, o lo hace sin preguntar si lo activas
 - ✅ Carpeta de la serie: un episodio nuevo se ofrece (o va directo, si lo activas) a la carpeta donde ya tienes los anteriores, y una serie nueva puede ir a su propia carpeta
+- ✅ Plantillas de carpeta: el nombre de la carpeta de cada serie nueva (también con una subcarpeta por temporada) y de cada película (por ejemplo, todas las de un mismo año juntas)
 - ✅ Mover automático: cuando la carpeta de descargas se queda sin espacio, mueve los torrents más antiguos a otra carpeta con la misma estructura (por ejemplo de un SSD a los discos)
 - ✅ Aviso si el torrent que añades puede no caber en el disco
 - ✅ Ajustes del bot persistentes entre reinicios (volumen `/config`)
@@ -169,8 +170,8 @@ Para decidir que son la misma serie compara el título sin tener en cuenta mayú
 
 - **Al elegir la carpeta** (al añadir o al mover un torrent), la carpeta de la serie aparece la primera, marcada con ✨, aunque tengas muchas favoritas.
 - **Con la descarga automática**, el mensaje de torrent añadido termina con un 💡 que propone la carpeta y los botones para moverlo o descartarlo. Al moverlo, el bot edita ese mismo mensaje para que muestre la carpeta nueva.
-- **Con «Episodios a la carpeta de su serie»** (dentro de la descarga automática, desactivado por defecto), el bot busca en el gestor otros episodios de la misma serie y, si no hay ninguna duda, el torrent se añade directamente en la carpeta de la serie en vez de en la automática, y el mensaje lleva un botón ↩️ Deshacer. Solo ocurre cuando hay una única carpeta con el nombre de la serie; si hay dudas (dos carpetas posibles, o una carpeta común como `/media/series`), te la propone en lugar de decidir por ti. Opcionalmente se aplica también a los torrents añadidos fuera del bot, que en ese caso sí se mueven, porque ya están en el gestor.
-- **Con «Carpeta de series nuevas»** (debajo de la anterior, sin fijar por defecto), una serie de la que no hay ningún episodio en el gestor va a una carpeta con su nombre dentro de la que elijas: con `/ssd/SERIES`, el primer episodio de *The Bear* va a `/ssd/SERIES/The Bear` (o `Doctor Who (2005)` si lleva año), y los siguientes ya la encuentran ahí.
+- **Con «Guardar cada serie en su carpeta»** (en `/settings` → 📂 Dónde se guarda → 📺 Series, con el modo automático; desactivado por defecto), el bot busca en el gestor otros episodios de la misma serie y, si no hay ninguna duda, el torrent se añade directamente en la carpeta de la serie en vez de en la automática, y el mensaje lleva un botón ↩️ Deshacer. Solo ocurre cuando hay una única carpeta con el nombre de la serie; si hay dudas (dos carpetas posibles, o una carpeta común como `/media/series`), te la propone en lugar de decidir por ti. Con «También lo añadido fuera del bot» (en 📂 Dónde se guarda) se aplica también a los torrents añadidos fuera del bot, que en ese caso sí se mueven, porque ya están en el gestor.
+- **Con una carpeta para las series** (en la misma pantalla, sin fijar por defecto), una serie de la que no hay ningún episodio en el gestor va a una carpeta con su nombre dentro de la que elijas: con `/ssd/SERIES`, el primer episodio de *The Bear* va a `/ssd/SERIES/The Bear` (o `Doctor Who (2005)` si lleva año), y los siguientes ya la encuentran ahí.
   <!-- dockerhub:skip -->
   - Solo saca series de la carpeta de descargas por defecto o de la automática. Si hay dudas sobre dónde está la serie, o el gestor no responde al buscarla, se pregunta como siempre.
   - Un torrent con nombre de serie pero sin vídeo dentro, como una banda sonora, no crea carpeta.
@@ -182,6 +183,27 @@ Para decidir que son la misma serie compara el título sin tener en cuenta mayú
 
 <!-- dockerhub:skip -->
 Si guardas las temporadas en subcarpetas (`Mad Men/Season 01`), un episodio de la temporada siguiente se propone en `Mad Men/Season 02` con el mismo formato, aunque esa carpeta aún no exista. La carpeta de descargas por defecto y la de la descarga automática nunca se proponen, salvo que lleven el nombre de la serie. Un torrent de qBittorrent en gestión automática no se toca: la carpeta la decide su categoría.
+<!-- /dockerhub:skip -->
+
+## Plantillas de carpeta
+
+Cada serie nueva y cada película pueden ir a una carpeta con el nombre que tú decidas: directamente en el modo automático, o como primera opción cuando el bot te pregunta la carpeta. Se configuran en `/settings` → 📂 Dónde se guarda. En 📺 Series y en 🎬 Películas se elige la carpeta principal y, con 🗂 Cambiar subcarpetas, las que el bot crea dentro:
+
+- **Series**: una carpeta por serie (lo de siempre: `{titulo}[ ({año})]`) o también por temporada: el primer episodio de la tercera temporada de *The Bear* va a `/ssd/SERIES/The Bear/Season 3`, y la temporada siguiente, a `Season 4`, al lado. Las series que ya tienes se quedan en su carpeta.
+- **Películas**: por año, todas las de un mismo año juntas (`/media/PELIS/1999`, por defecto), una carpeta por película (`The Matrix (1999)`) o las dos cosas. Sin carpeta fijada, las películas van con lo demás.
+- **✏️ Personalizado**: si ningún ejemplo te sirve, escribe el tuyo como las plantillas de renombrado, por ejemplo `{titulo}/Temporada {temporada}`.
+
+<!-- dockerhub:skip -->
+- La `/` separa una carpeta de la que va dentro. Los campos son `{titulo}`, `{año}` y, en series, `{temporada}` (`{temporada.2}` rellena con ceros: `01`). Los corchetes funcionan como en las plantillas de renombrado.
+- La carpeta de una serie tiene que llevar su título, y dentro, como mucho, una de temporada. Si no, el bot no la reconocería al llegar el siguiente episodio, así que rechaza esa plantilla.
+- Si a un torrent le falta un dato, se queda en la última carpeta que sí se puede formar: un pack de varias temporadas va a la carpeta de la serie, y una serie sin año con `{titulo} ({año})` recibe la carpeta de siempre.
+- Solo va a la carpeta de películas lo que el bot reconoce sin dudas como una película: con año y con vídeo. De un magnet no se ven los archivos, así que su nombre tiene que decir la resolución, el origen o el códec. Un disco o un libro con año se quedan donde iban.
+- El mensaje lleva el botón ↩️ Deshacer, que lo devuelve a la carpeta automática. Si el gestor no puede crear la carpeta, se descarga donde iba a ir y el mensaje lo explica.
+- Cuando el bot te pregunta la carpeta, la que le toca según la plantilla sale la primera, marcada con ✨, salvo que la serie ya tenga carpeta. Con «Preguntarme», las dos carpetas y sus subcarpetas están en las mismas pantallas de ajustes.
+- Si el torrent trae su propia carpeta y la plantilla crea la de la película (o la de la temporada, en un pack de una sola temporada), se usa la suya: no queda una carpeta dentro de otra. De un magnet se sabe al llegar sus datos, y entonces se recoloca.
+- Un pack de varias temporadas en la carpeta de la serie, junto a sus carpetas de temporada, no hace dudar al bot: los episodios siguen yendo a su temporada.
+- Con «También lo añadido fuera del bot», las películas añadidas desde otra app también van a su carpeta, si cayeron en la carpeta general de descargas.
+- Con el mover automático, lo que iría a una carpeta del disco de destino se descarga en la misma carpeta del de origen, y el mover lo lleva después.
 <!-- /dockerhub:skip -->
 
 ## Mover automático

@@ -4,8 +4,10 @@ El proyecto original tiene **ocho baterías de pruebas** (unas 12.400 líneas). 
 pytest: cada una es un script que se lanza con `python3 <archivo>` desde la raíz del
 repo y que trae sus propios dobles (un Telegram falso y gestores falsos).
 
-**No hay CI que las ejecute**: el único workflow de GitHub publica el README en Docker
-Hub. Las releases dicen en «🧪 Probado con» qué probó el autor a mano y con qué gestores.
+En el repo del autor **no hay CI que las ejecute**: su único workflow publica el README
+en Docker Hub. Las releases dicen en «🧪 Probado con» qué probó a mano y con qué gestores.
+**En este fork**, `.github/workflows/fork-image.yml` pasa las seis baterías sin conexión
+(`LANGUAGE=ES`) en cada subida de código a `main`, y solo si pasan publica la imagen.
 
 ## Sin conexión (se pueden lanzar siempre)
 
@@ -28,8 +30,6 @@ Hub. Las releases dicen en «🧪 Probado con» qué probó el autor a mano y co
 ## Cómo lanzarlas
 
 ```bash
-git clone https://github.com/dgongut/torrent-controller-bot.git
-cd torrent-controller-bot
 uv venv -p 3.12 && uv pip install -r requirements.txt
 LOCALE_PATH=./locale .venv/bin/python test_clients.py
 LOCALE_PATH=./locale .venv/bin/python test_callbacks.py
@@ -67,3 +67,10 @@ LOCALE_PATH=./locale .venv/bin/python test_callbacks.py
   son de comprobaciones nuestras, que esperan textos en español (en el original pasa). Los
   resultados que da el bot ahí son los correctos en inglés. Probado a mano en Telegram con Transmission; las
   baterías `*_live.py` siguen sin lanzarse.
+- **9 dic 2026 (`main`, versión propia):** las seis pasan con `LANGUAGE=ES`.
+  `test_series_dirs` sube a 930 comprobaciones (pack de temporadas, mover con series,
+  películas añadidas fuera, carpeta propia del torrent y el interruptor movido) y
+  `test_callbacks` recorre 7.976 pantallas. Nuestras cuatro comprobaciones que fallaban en
+  inglés ya pasan; con `LANGUAGE=EN` solo quedan los fallos del autor (uno en
+  `test_callbacks` y otro en `test_monitor`, que esperan `T1`/`T2` y salen `S1`/`S2`).
+  Sin probar contra gestores reales.

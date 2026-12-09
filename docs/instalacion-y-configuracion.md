@@ -1,6 +1,7 @@
 # Instalación y configuración
 
-Cómo se pone en marcha el bot original (v1.16.6).
+Cómo se pone en marcha el bot original (v1.16.6). Nuestra versión se instala igual,
+cambiando solo la imagen: ver [Imagen propia](#imagen-propia-de-este-fork).
 
 ## 1. Crear el bot de Telegram
 
@@ -83,6 +84,22 @@ services:
   `/tmp/torrent-controller-bot.heartbeat` en cada consulta).
 - **Versión fija**: mejor usar una etiqueta concreta (`dgongut/torrent-controller-bot:1.16.6`)
   que `latest`, porque el autor publica versiones casi a diario.
+
+### Imagen propia de este fork
+
+La imagen oficial lleva el código del autor, sin nuestros cambios. La nuestra se publica
+en `ghcr.io/tolodev87/torrent-controller-bot` y se usa igual, cambiando `image:`.
+
+- **Cómo se genera:** cada subida de código a `main` lanza
+  `.github/workflows/fork-image.yml`, que pasa las seis baterías y, si pasan, construye
+  `Dockerfile_fork` (el código del repo, para amd64 y arm64) y la publica.
+- **Etiquetas:** `latest`, `<versión del autor>-fork` (por ejemplo `1.16.6-fork`) y
+  `sha-<commit>`. Para fijar una versión, mejor `sha-…` o `…-fork` que `latest`.
+- **Una sola vez, en GitHub:** activar Actions en el fork (pestaña Actions), desactivar
+  allí el workflow del autor «Docker Hub description» (fallaría sin sus claves de Docker
+  Hub) y, tras la primera publicación, hacer pública la imagen (Packages →
+  `torrent-controller-bot` → Package settings). Si se deja privada, el servidor necesita
+  iniciar sesión en `ghcr.io` para descargarla.
 
 ## 4. La carpeta `/config`
 

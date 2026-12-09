@@ -4,6 +4,10 @@ Lo que hace el bot original en la **v1.16.6**. Fuente: su `README.md`, el códig
 las notas de las releases de GitHub (el proyecto no tiene `CHANGELOG.md`: las
 novedades de cada versión están en sus *releases*).
 
+Lo que añade nuestra versión (carpeta de películas, subcarpetas por plantilla, carpetas de
+temporada, mover con series y lo añadido fuera del bot) está en
+[`plantillas-de-directorio.md`](plantillas-de-directorio.md).
+
 ## Comandos
 
 | Comando | Qué hace |

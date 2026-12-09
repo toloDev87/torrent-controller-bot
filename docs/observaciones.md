@@ -26,7 +26,7 @@ puntos impide usar el bot; sirven para decidir si se adopta tal cual o se adapta
 | Dependencias fuera de PyPI | `name-parser` y `telemetry` se instalan desde zips de GitHub del mismo autor. Si borra o cambia esos repos, la imagen deja de construirse |
 | Telemetría activada por defecto | Sin preguntar. Se desactiva con `TELEMETRY=false` |
 | Licencia GPL-3.0 | Un fork modificado que se distribuya tiene que ser GPL-3.0 y publicar su código (uso privado sin distribuir: sin obligaciones) |
-| Sin CI de pruebas | Las baterías existen pero nadie las ejecuta automáticamente |
+| Sin CI de pruebas | Las baterías existen pero el autor no las ejecuta automáticamente (en este fork sí: `fork-image.yml`) |
 
 ## Incoherencias y pequeños fallos encontrados
 
@@ -48,11 +48,19 @@ puntos impide usar el bot; sirven para decidir si se adopta tal cual o se adapta
    `telemetry` se fija precisamente a una etiqueta (`client-v1.0.0`).
 7. **El `Dockerfile` de producción no usa el código local**: descarga el zip de la
    etiqueta `v${VERSION}` de GitHub. Un fork que lo construya obtendría el código del
-   original, no el suyo, salvo que cambie esa URL.
+   original, no el suyo, salvo que cambie esa URL. En este fork se resuelve con
+   `Dockerfile_fork`, sin tocar el del autor.
 8. **`CONFIG_PATH` fijo en `/config`** (sin variable). Fuera de Docker obliga a crear esa
    carpeta en la raíz del sistema o a editar `config.py`.
 9. **Un `except:` desnudo** al leer `TELEGRAM_THREAD` (`torrent-controller-bot.py`,
    validación inicial). Sin efecto práctico, pero captura cualquier excepción.
+10. **El mover automático y las series no se llevaban bien** (encontrado el 9 dic, también
+   en el bot original): una serie ya llevada al disco grande hacía que el episodio nuevo se
+   descargara directamente allí, y una serie con episodios en los dos discos dejaba de
+   colocarse sola. Arreglado en este fork (`download_place`).
+
+Del 1 al 9 no se arreglan a propósito: son detalles de desarrollo, y cada cambio en los
+archivos del autor es un posible choque al traer sus versiones nuevas.
 
 ## Lo que no se ha podido comprobar
 

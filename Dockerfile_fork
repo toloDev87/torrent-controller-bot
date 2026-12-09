@@ -1,0 +1,48 @@
+# The image of this fork: the code of this repository as it is, instead of the
+# release of the original project that Dockerfile downloads. Built and
+# published by .github/workflows/fork-image.yml; a file of its own, so that
+# Dockerfile stays the one of the original project and its updates merge cleanly.
+FROM alpine:3.24.4
+
+# The version of the original project this fork is on, passed by the workflow
+# from Dockerfile, which the original project bumps on every release
+ARG VERSION=dev
+
+LABEL org.opencontainers.image.title="torrent-controller-bot (fork)" \
+      org.opencontainers.image.version="${VERSION}-fork" \
+      org.opencontainers.image.source="https://github.com/toloDev87/torrent-controller-bot" \
+      org.opencontainers.image.licenses="GPL-3.0" \
+      org.opencontainers.image.description="Fork of dgongut/torrent-controller-bot with folder templates for new series and movies." \
+      org.opencontainers.image.authors="dgongut, toloDev87"
+
+# Without it Python buffers stdout when there is no tty and docker logs stays empty
+ENV TZ=UTC \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+RUN apk add --no-cache python3 py3-pip tzdata
+
+# Dependencies first: they change far less often than the code, so a code
+# change does not install them again
+COPY requirements.txt /app/
+RUN export PIP_BREAK_SYSTEM_PACKAGES=1 && \
+    pip3 install --no-cache-dir -Ur /app/requirements.txt
+
+COPY torrent-controller-bot.py bot_settings.py config.py logger.py message_queue.py tracker_limits.py auto_mover.py add_queue.py /app/
+COPY torrent_clients /app/torrent_clients
+COPY locale /app/locale
+
+# Health check: unhealthy when Telegram has not answered a poll for 10 minutes
+# (the bot touches the file on every poll, see HEARTBEAT_PATH in config.py)
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD python3 -c "import os, sys, time; sys.exit(time.time() - os.path.getmtime('/tmp/torrent-controller-bot.heartbeat') > 600)"
+
+ENTRYPOINT ["python3", "torrent-controller-bot.py"]
+
+# Last on purpose: they change on every build, and anything after them would
+# be rebuilt every time instead of coming from the cache
+ARG BUILD_DATE
+ARG VCS_REF
+LABEL org.opencontainers.image.created="${BUILD_DATE}" \
+      org.opencontainers.image.revision="${VCS_REF}"

@@ -3,7 +3,7 @@
 > Solo el presente. Mapa de la documentación en [`AGENTS.md`](AGENTS.md). Lo último
 > cerrado, en [`docs/historial/2026-12-09-version-propia.md`](docs/historial/2026-12-09-version-propia.md).
 
-**Fecha:** 9 de diciembre de 2026
+**Fecha:** 15 de diciembre de 2026 (el commit de la «versión propia» ya está hecho y subido; queda lo de GitHub y el servidor)
 
 **Estado:** el autor cerró el pull request, así que **`main` es ahora la versión propia**:
 código del autor + plantillas de carpeta + arreglos (pack de temporadas, mover con series,
@@ -16,11 +16,10 @@ remotos y reglas en `AGENTS.md`.
 
 ## Siguiente paso
 
-1. Hacer el commit (es una mezcla) y subirlo con GitBoard.
-2. En GitHub: activar Actions en el fork, desactivar el workflow del autor
+1. En GitHub: activar Actions en el fork, desactivar el workflow del autor
    «Docker Hub description» y, cuando salga la primera imagen, hacerla pública
    (Packages → `torrent-controller-bot` → Package settings).
-3. En el repo del servidor: cambiar la imagen oficial por la nuestra y probar en Telegram
+2. En el repo del servidor: cambiar la imagen oficial por la nuestra y probar en Telegram
    las plantillas, el mover con series y lo añadido fuera del bot.
 
 ## Pendientes

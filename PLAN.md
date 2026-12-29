@@ -16,12 +16,4 @@ remotos y reglas en `AGENTS.md`.
 
 ## Siguiente paso
 
-Con la imagen que incluya el año entre corchetes puesta en el servidor, añadir una película desde
-Telegram y ver que llega a su carpeta. Si queda en error, mirar los permisos de esa carpeta.
-
-## Pendientes
-
-- Sin probar con gestores reales: qBittorrent, Deluge y Download Station.
-- Opcional: contestar al autor ofreciendo un pull request pequeño solo con lo de ✨.
-- Fuera por ahora: títulos traducidos (pedirían TMDB o Plex), unir carpetas ya duplicadas y buscar
-  películas en el disco.
+Ninguno. No hay nada pendiente.

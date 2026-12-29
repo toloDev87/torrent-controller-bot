@@ -24,7 +24,7 @@ borrados parecía nueva.
 ## Sesión 2: el aviso en 📺 Series
 
 **Resultado:** la pantalla dice cuántas series ve el bot en el disco o qué carpeta no puede leer.
-Sin él, un montaje mal puesto no daba ninguna señal. Falta probarlo en el servidor.
+Sin él, un montaje mal puesto no daba ninguna señal.
 
 **Riesgo aceptado:** si la biblioteca está en un disco de red que se cuelga, el bot puede quedarse
 esperando al leerla. Antes no tocaba ese disco.
@@ -32,7 +32,7 @@ esperando al leerla. Antes no tocaba ese disco.
 ## Sesión 3: las parecidas
 
 **Resultado:** con carpetas de nombre parecido no se crea otra: se ofrecen hasta tres y «➕ Crear
-carpeta nueva», al añadir y al preguntar. Falta probarlo en Telegram.
+carpeta nueva», al añadir y al preguntar.
 
 **El listón (0,86)** se ajustó con unos cien pares de títulos conocidos, no con la biblioteca del
 servidor: «Severence» da 0,89 y «Law & Order SVU» con «Law & Order», 0,84. Si pregunta de más o de
@@ -47,3 +47,8 @@ temporada de una parecida salía con el número de otra (`Season 01` para la 3):
 **Resultado:** apartado «Series que ya están en el disco» en los dos README, que aún decían que el
 bot no podía saber que existía una serie sin torrents. Avisa de que hace falta la imagen de este
 fork. Las seis baterías pasan.
+
+## Publicado y probado
+
+**Resultado:** con la imagen nueva y la biblioteca montada en el servidor, 📺 Series cuenta las
+series del disco, y las pruebas en Telegram con Transmission salen bien.

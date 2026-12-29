@@ -75,5 +75,5 @@ LOCALE_PATH=./locale .venv/bin/python test_callbacks.py
   `test_callbacks` y otro en `test_monitor`, que esperan `T1`/`T2` y salen `S1`/`S2`).
   Sin probar contra gestores reales.
 - **29 dic 2026 (series en el disco):** las seis pasan. `test_series_dirs` sube a 1.012
-  comprobaciones; las nuevas usan carpetas reales en un directorio temporal. Sin probar en
-  Telegram ni construir la imagen.
+  comprobaciones; las nuevas usan carpetas reales en un directorio temporal. Con la
+  imagen publicada, probado también en Telegram con Transmission.

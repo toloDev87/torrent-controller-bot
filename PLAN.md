@@ -14,14 +14,11 @@ remotos y reglas en `AGENTS.md`.
 
 ## Siguiente paso
 
-Decidir si se pone `TELEMETRY=false` en el servidor: la telemetría del autor viene activada.
+Probar en Telegram, con Transmission, una película añadida desde el bot.
 
 ## Pendientes
 
-- Sin probar con gestores reales: qBittorrent, Deluge y Download Station. Con Transmission, sin
-  confirmar las películas ni lo añadido fuera del bot.
-- Un magnet añadido **fuera** del bot no se recoloca si trae carpeta propia: queda una
-  carpeta más adentro (`The Matrix (1999)/The.Matrix…/`).
+- Sin probar con gestores reales: qBittorrent, Deluge y Download Station.
 - Opcional: contestar al autor ofreciendo un pull request pequeño solo con lo de ✨.
 - Fuera por ahora: títulos traducidos (pedirían TMDB o Plex), unir carpetas ya duplicadas y buscar
   películas en el disco.

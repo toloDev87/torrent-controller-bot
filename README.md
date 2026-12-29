@@ -40,7 +40,7 @@ Lleva el control de tu gestor de torrents desde un único lugar.
 - ✅ Descarga automática sin preguntar la ruta, con directorio configurable
 - ✅ Renombrado automático al añadir un torrent, opcionalmente también de las subcarpetas y archivos que contiene y de los torrents añadidos fuera del bot (activable desde los ajustes)
 - ✅ Sustituir una versión anterior: si el nombre que le toca a una descarga ya lo tiene otro torrent, al terminar te ofrece borrar el anterior (con sus datos) y quedarte con el nuevo, o lo hace sin preguntar si lo activas
-- ✅ Carpeta de la serie: un episodio nuevo se ofrece (o va directo, si lo activas) a la carpeta donde ya tienes los anteriores, y una serie nueva puede ir a su propia carpeta
+- ✅ Carpeta de la serie: un episodio nuevo se ofrece (o va directo, si lo activas) a la carpeta donde ya tienes los anteriores, y una serie nueva puede ir a su propia carpeta. También encuentra las series que ya están en el disco aunque no queden torrents suyos en el gestor
 - ✅ Plantillas de carpeta: el nombre de la carpeta de cada serie nueva (también con una subcarpeta por temporada) y de cada película (por ejemplo, todas las de un mismo año juntas)
 - ✅ Mover automático: cuando la carpeta de descargas se queda sin espacio, mueve los torrents más antiguos a otra carpeta con la misma estructura (por ejemplo de un SSD a los discos)
 - ✅ Aviso si el torrent que añades puede no caber en el disco
@@ -178,11 +178,36 @@ Para decidir que son la misma serie compara el título sin tener en cuenta mayú
   - Un torrent que se llama solo como la serie (`Twin Peaks`) cuenta como serie si todos sus vídeos son episodios suyos (`1x01 - Twin Peaks.mkv`). Ante cualquier duda (una película dentro, extras numerados como episodios, otro nombre) se queda donde iba a ir.
   - Si el gestor no puede crear la carpeta (en Download Station hace falta permiso de File Station), el torrent se descarga donde iba a ir y el mensaje lo explica.
   - Al elegirla, el bot marca con ✨ las carpetas donde ya tienes tus series, y avisa si eliges la de una serie concreta o la carpeta donde se descarga todo.
-  - Si borras del gestor los torrents de una serie que ya tienes en disco, el bot no puede saber que existe: la carpeta que crea lleva el nombre que saca del torrent, así que conviene que coincida con el de la tuya.
+  - Si borras del gestor los torrents de una serie que ya tienes en disco, el bot solo la encuentra si puede ver tu biblioteca (ver [Series que ya están en el disco](#series-que-ya-están-en-el-disco)). Si no, crea una carpeta con el nombre que saca del torrent.
   <!-- /dockerhub:skip -->
 
 <!-- dockerhub:skip -->
 Si guardas las temporadas en subcarpetas (`Mad Men/Season 01`), un episodio de la temporada siguiente se propone en `Mad Men/Season 02` con el mismo formato, aunque esa carpeta aún no exista. La carpeta de descargas por defecto y la de la descarga automática nunca se proponen, salvo que lleven el nombre de la serie. Un torrent de qBittorrent en gestión automática no se toca: la carpeta la decide su categoría.
+<!-- /dockerhub:skip -->
+
+<!-- dockerhub:skip -->
+### Series que ya están en el disco
+
+El gestor solo conoce los torrents que conserva. Para que el bot encuentre también las series cuyos torrents ya borraste, deja que vea tu biblioteca:
+
+1. Usa la imagen de este fork, `ghcr.io/tolodev87/torrent-controller-bot`: la original no lo incluye.
+2. Monta la carpeta de series en el contenedor del bot, en solo lectura y **con la misma ruta que ve el gestor**. Si usas el mover automático, monta la del disco de origen y la del de destino:
+
+   ```yaml
+        volumes:
+            - /ruta/de/tu/eleccion:/config
+            - /ruta/en/el/servidor/SERIES:/media/SERIES:ro
+   ```
+
+3. Elige esa carpeta en `/settings` → 📂 Dónde se guarda → 📺 Series. La misma pantalla dice cuántas series ve el bot en el disco, o qué carpeta no puede leer. Si dice 0 y tienes series, el montaje apunta a otro sitio.
+
+Qué hace con cada episodio:
+
+- **Una sola carpeta con el mismo título**: la usa, aunque el torrent no diga el año (`The.Bear.S03E01` va a `The Bear (2022)`). En el modo automático hace falta «Guardar cada serie en su carpeta»; sin él, te la propone. Si dentro hay carpetas de temporada, va a la suya, con el mismo estilo de nombre que las demás.
+- **Varias con el mismo título** (`Doctor Who (1963)` y `Doctor Who (2005)`): te pregunta.
+- **Solo carpetas con un nombre parecido** (`The Office (US)` para `The Office`, o una errata): nunca elige por ti. Te ofrece hasta tres y «➕ Crear carpeta nueva».
+
+No reconoce títulos traducidos, y no cuentan las carpetas con nombre de descarga (`The.Bear.S02.1080p…`). Una carpeta creada a mano puede tardar dos minutos en contar. Si no puede leer la biblioteca, el bot decide solo con lo que hay en el gestor.
 <!-- /dockerhub:skip -->
 
 ## Plantillas de carpeta

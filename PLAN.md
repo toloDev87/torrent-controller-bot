@@ -1,26 +1,28 @@
 # torrent-controller-bot — Estado actual
 
 > Solo el presente. Mapa de la documentación en [`AGENTS.md`](AGENTS.md). Lo último
-> cerrado, en [`docs/historial/2026-12-09-version-propia.md`](docs/historial/2026-12-09-version-propia.md).
+> cerrado, en [`docs/historial/2026-12-29-series-en-el-disco.md`](docs/historial/2026-12-29-series-en-el-disco.md).
 
-**Fecha:** 15 de diciembre de 2026 (el commit de la «versión propia» ya está hecho y subido; queda lo de GitHub y el servidor)
+**Fecha:** 29 de diciembre de 2026
 
-**Estado:** el autor cerró el pull request, así que **`main` es ahora la versión propia**:
-código del autor + plantillas de carpeta + arreglos (pack de temporadas, mover con series,
-una sola vía para colocar descargas, carpetas dobles) + nuestra documentación. Las seis
-baterías pasan. Preparado el workflow que publica la imagen en
-`ghcr.io/tolodev87/torrent-controller-bot`, pero aún no se ha ejecutado en GitHub.
+**Estado:** `main` es la versión propia, con su imagen pública en
+`ghcr.io/tolodev87/torrent-controller-bot`, que ya usa el servidor. Sin commit todavía: el bot
+encuentra en el disco las series sin torrents en el gestor, lo cuenta en 📺 Series y, si solo hay
+carpetas con un nombre parecido, pregunta. Las seis baterías pasan.
 
 **Repo:** fork público `toloDev87/torrent-controller-bot` (topic `cat-bots`). Ramas,
 remotos y reglas en `AGENTS.md`.
 
 ## Siguiente paso
 
-1. En GitHub: activar Actions en el fork, desactivar el workflow del autor
-   «Docker Hub description» y, cuando salga la primera imagen, hacerla pública
-   (Packages → `torrent-controller-bot` → Package settings).
-2. En el repo del servidor: cambiar la imagen oficial por la nuestra y probar en Telegram
-   las plantillas, el mover con series y lo añadido fuera del bot.
+Publicar y probar las series que ya están en el disco (el código y la documentación están hechos):
+
+1. Commit y push (un solo commit con todo), y esperar la imagen (Actions → «Fork image»).
+2. Montar la carpeta en el servidor (pasos en su repo).
+3. Probar en Telegram los dos modos, también con una serie de nombre parecido. 📺 Series tiene que
+   decir cuántas series ve; si dice 0 o que no puede leerla, falla el montaje o los permisos.
+
+Fuera: títulos traducidos (pedirían TMDB o Plex), unir carpetas ya duplicadas y películas.
 
 ## Pendientes
 
@@ -31,4 +33,3 @@ remotos y reglas en `AGENTS.md`.
 - Opcional: contestar al autor ofreciendo un pull request pequeño solo con lo de ✨.
 - Telemetría del autor activada por defecto: decidir si se pone `TELEMETRY=false` en el
   servidor.
-- Buscar las carpetas que ya existen en el disco: idea aparcada (historial del 1 dic).

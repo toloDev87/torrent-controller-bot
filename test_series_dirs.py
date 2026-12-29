@@ -17,6 +17,7 @@ import dataclasses
 import importlib.util
 import itertools
 import os
+import shutil
 import sys
 import tempfile
 import threading
@@ -453,6 +454,7 @@ bot.notify = lambda text, chat_id=None, thread_id=None, reply_markup=None: NOTIF
 def fresh(**settings):
 	CLIENT.reset()
 	bot._new_series_given.clear()
+	bot.series_library.clear_cache()
 	SCREENS.clear()
 	NOTIFIED.clear()
 	defaults = {"auto_download": False, "auto_download_dir": "", "auto_category": "", "auto_rename": False,
@@ -2027,6 +2029,210 @@ add_auto("The.Bear.S01-S03.1080p.WEB")
 list(CLIENT.torrents.values())[-1].download_dir = "/media/SERIES/The Bear"
 check("a pack the mover took to the big disk is still the series", add_auto("The.Bear.S04E01.1080p"), [("add_torrent", "/ssd/SERIES/The Bear", None)])
 
+# --- The folders on the disk -----------------------------------------------------
+# The torrents of a series may be long gone from the manager: with the library
+# mounted, its folder is found there instead of making another one without the
+# year. On real folders, listed for real
+DISK = os.path.realpath(tempfile.mkdtemp())
+SSD, BIG = f"{DISK}/ssd", f"{DISK}/media"
+LIBRARY = dict(auto_download=True, auto_move_series=True, auto_download_dir=f"{SSD}/DESCARGAS", new_series_dir=f"{SSD}/SERIES")
+
+
+def on_disk(*folders):
+	shutil.rmtree(DISK)
+	for folder in folders:
+		os.makedirs(folder)
+
+
+def added_to(folder):
+	return [("add_torrent", folder, None)]
+
+
+on_disk(f"{SSD}/SERIES/The Bear (2022)", f"{SSD}/SERIES/Bear Grylls", f"{SSD}/SERIES/1899 (2022)", f"{SSD}/SERIES/Élite")
+fresh(**LIBRARY)
+check("a series only on the disk goes to its folder, though the name has no year", add_auto("The.Bear.S03E01.1080p"),
+	added_to(f"{SSD}/SERIES/The Bear (2022)"))
+check("not told as a new series", last()[1].endswith(bot.get_text("SERIES_PLACED", "The Bear")), True)
+check("nor is a second folder made for the next one", add_auto("the.bear.s03e02.720p"), added_to(f"{SSD}/SERIES/The Bear (2022)"))
+check("with the same year", bot.series_dirs("The.Bear.2022.S03E01"), [f"{SSD}/SERIES/The Bear (2022)"])
+check("a title that is a year", add_auto("1899.S01E02.1080p"), added_to(f"{SSD}/SERIES/1899 (2022)"))
+check("without its accents", add_auto("Elite.S01E02.1080p"), added_to(f"{SSD}/SERIES/Élite"))
+check("a series that is not there is still new", add_auto("Andor.S01E01.1080p"), added_to(f"{SSD}/SERIES/Andor"))
+fresh(**LIBRARY)
+check("another year may be another series: asked", add_auto("The.Bear.1995.S01E01"), added_to(f"{SSD}/DESCARGAS"))
+
+fresh(**dict(LIBRARY, auto_download=False))
+bot.start_add_flow(1, "The.Bear.S03E01.1080p", magnet="m")
+check("asking for the folder, it is offered first", button_texts(last()[2])[0].startswith("✨"), True)
+check("and it is that one", bot.add_suggestions({}, "The.Bear.S03E01.1080p")[0], [f"{SSD}/SERIES/The Bear (2022)"])
+
+on_disk(f"{SSD}/SERIES/Doctor Who (1963)", f"{SSD}/SERIES/Doctor Who (2005)", f"{SSD}/DESCARGAS")
+fresh(**LIBRARY)
+check("two folders it may be are never guessed", add_auto("Doctor.Who.S01E01.1080p"), added_to(f"{SSD}/DESCARGAS"))
+check("both are offered", sorted(bot.series_dirs("Doctor.Who.S01E02.1080p")),
+	[f"{SSD}/SERIES/Doctor Who (1963)", f"{SSD}/SERIES/Doctor Who (2005)"])
+check("the year tells which", add_auto("Doctor.Who.2005.S01E03.1080p"), added_to(f"{SSD}/SERIES/Doctor Who (2005)"))
+
+on_disk(f"{SSD}/SERIES/The Bear (2022)/Season 01", f"{SSD}/SERIES/The Bear (2022)/Season 02", f"{SSD}/SERIES/The Bear (2022)/Season 10",
+	f"{SSD}/SERIES/Lost/Lost.S01.1080p.WEB-GROUP", f"{SSD}/SERIES/Lost/Extras")
+fresh(**LIBRARY)
+check("the season folder that is there", add_auto("The.Bear.S02E05"), added_to(f"{SSD}/SERIES/The Bear (2022)/Season 02"))
+check("a new season is named like the others", bot.series_dirs("The.Bear.S03E01"), [f"{SSD}/SERIES/The Bear (2022)/Season 03"])
+check("a pack of several goes to the folder of the series", bot.series_dirs("The.Bear.S01-S03.1080p"), [f"{SSD}/SERIES/The Bear (2022)"])
+check("what a torrent brought is no season folder", add_auto("Lost.S02E01.1080p"), added_to(f"{SSD}/SERIES/Lost"))
+fresh(**dict(LIBRARY, new_series_template="{titulo}/Temporada {temporada}"))
+check("a series without season folders gets the one of the template", add_auto("Lost.S02E01.1080p"),
+	added_to(f"{SSD}/SERIES/Lost/Temporada 2"))
+
+# The content of a torrent put loose in the folder for the series
+on_disk(f"{SSD}/SERIES/The.Bear.S01.1080p.WEB-GROUP", f"{SSD}/SERIES/Twin Peaks", f"{SSD}/SERIES/@eaDir", f"{SSD}/SERIES/.Lost")
+open(f"{SSD}/SERIES/Fargo", "w").close()
+fresh(**LIBRARY)
+check("only folders of series count", bot.series_library.show_folders(f"{SSD}/SERIES"), ["Twin Peaks"])
+check("the folder of a release is not the one of the series", add_auto("The.Bear.S02E01.1080p"), added_to(f"{SSD}/SERIES/The Bear"))
+torrent = CLIENT.put("Twin Peaks", f"{SSD}/SERIES")
+check("a torrent is not sent inside the folder it brought", bot.series_dirs("Twin Peaks S01", exclude_id=torrent.id,
+	current_dir=f"{SSD}/SERIES"), [])
+
+# --- The series named alike -----------------------------------------------------
+def similar(name, *folders):
+	return bot.series_library.similar_shows(bot.series_identity(name), folders)
+
+
+for name, folder in (("The.Office.US.S01E01", "The Office"), ("The.Office.S01E01", "The Office (US) (2005)"), ("Greys.Anatomy.S01E01", "Grey's Anatomy"),
+					("Law.and.Order.S01E01", "Law & Order"), ("Severence.S01E01", "Severance (2022)"), ("Casa.de.Papel.S01E01", "La Casa de Papel"),
+					("The.Bear.1995.S01E01", "The Bear (2022)")):
+	check(f"{name} may be {folder}", similar(name, folder), [folder])
+for name, folder in (("Chicago.Fire.S01E01", "Chicago Med"), ("Law.and.Order.SVU.S01E01", "Law & Order"), ("Fear.the.Walking.Dead.S01E01", "The Walking Dead"),
+					("Suits.LA.S01E01", "Suits"), ("The.100.S01E01", "The 10"), ("Merlin.2008.S01E01", "Merli (2015)")):
+	check(f"{name} is not {folder}", similar(name, folder), [])
+check("the most alike first, then the one of its country", similar("The.Office.US.S01E01", "The Offices", "The Office (UK)", "The Office (US) (2005)"),
+	["The Office (US) (2005)", "The Office (UK)", "The Offices"])
+check("a title that is only a country or an article", (similar("Us.S01E01", "UK"), similar("The.A.S01E01", "The")), ([], []))
+
+NEW_BUTTON = bot.get_text("BUTTON_SERIES_NEW_DIR")
+OFFICE = f"{SSD}/SERIES/The Office (US)"
+on_disk(f"{OFFICE}/Season 01", f"{SSD}/SERIES/Lost", f"{SSD}/DESCARGAS")
+fresh(**LIBRARY)
+check("one named alike is never taken alone, nor is a folder made", add_auto("The.Office.S03E01.1080p.mkv"), added_to(f"{SSD}/DESCARGAS"))
+kind, text, markup = last()
+check("it is asked", text.endswith("\n\n" + bot.get_text("SERIES_SIMILAR", "The Office", f"{SSD}/SERIES/The Office")), True)
+check("with its season folder, a new one and cancel", button_texts(markup), [
+	bot.get_text("BUTTON_SERIES_MOVE", bot.truncate_dir(f"{OFFICE}/Season 03")), NEW_BUTTON, bot.get_text("BUTTON_CANCEL")])
+office = [t for t in CLIENT.torrents.values() if t.name.startswith("The.Office")][0]
+press(buttons(markup)[0][1], message_html=roundtrip(text))
+check("pressed, it goes there", [c for c in CLIENT.calls if c[0] == "move"], [("move", [office.id], f"{OFFICE}/Season 03")])
+check("and the question goes away", "🤔" in last()[1], False)
+fresh(**LIBRARY)
+add_auto("The.Office.S03E01.1080p.mkv")
+kind, text, markup = last()
+office = [t for t in CLIENT.torrents.values() if t.name.startswith("The.Office")][0]
+press(buttons(markup)[2][1], message_html=roundtrip(text))
+check("cancelled, only the question goes away", ("🤔" in last()[1], [c for c in CLIENT.calls if c[0] == "move"]), (False, []))
+press(buttons(markup)[1][1], message_html=roundtrip(text))
+check("the new folder is the one of the template", [c for c in CLIENT.calls if c[0] == "move"], [("move", [office.id], f"{SSD}/SERIES/The Office")])
+check("and the next one goes there without asking", add_auto("The.Office.S03E02.1080p.mkv"), added_to(f"{SSD}/SERIES/The Office"))
+
+fresh(**LIBRARY)
+check("one with nothing alike is still new", add_auto("Andor.S01E01.1080p.mkv"), added_to(f"{SSD}/SERIES/Andor"))
+check("no video, no question", bot.similar_series_dirs("The.Office.S03", ["01.flac"]), [])
+torrent = CLIENT.put("The.Office.S03E01.1080p.mkv", "/elsewhere")
+check("nor for one someone put somewhere", bot.series_suggestion(torrent, "/elsewhere"), (None, None))
+CLIENT.torrents.clear()
+torrent = CLIENT.put("The.Office.S03E01.1080p.mkv", f"{SSD}/DESCARGAS")
+check("one from outside the bot is asked the same", button_texts(bot.series_suggestion(torrent, torrent.download_dir)[1])[1], NEW_BUTTON)
+bot_settings.set("auto_move_series", False)
+check("not with the series saved with the rest", bot.series_suggestion(torrent, torrent.download_dir), (None, None))
+
+fresh(**dict(LIBRARY, auto_download=False))
+bot.start_add_flow(1, "The.Office.S03E01.1080p.mkv", magnet="m")
+kind, text, markup = last()
+check("asking for the folder, they are offered first", button_texts(markup)[:2], [f"✨ {bot.truncate_dir(f'{OFFICE}/Season 03')}", NEW_BUTTON])
+check("and told why", text.endswith(bot.get_text("SERIES_SIMILAR", "The Office", f"{SSD}/SERIES/The Office")), True)
+CLIENT.calls.clear()
+press(buttons(markup)[1][1])
+check("the new one is added there", [c for c in CLIENT.calls if c[0] == "add_torrent"], added_to(f"{SSD}/SERIES/The Office"))
+
+on_disk(*(f"{SSD}/SERIES/Severance ({year})" for year in (2001, 2002, 2003, 2004)))
+fresh(**dict(LIBRARY, new_series_template="{titulo}/Temporada {temporada}"))
+check("three at most, with the season folder of the template", bot.similar_series_dirs("Severence.S02E01"),
+	[f"{SSD}/SERIES/Severance ({year})/Temporada 2" for year in (2001, 2002, 2003)])
+similar_shows, bot.series_library.similar_shows = bot.series_library.similar_shows, lambda *args: 1 / 0
+check("a folder the parser chokes on does not take the add down", add_auto("Severence.S02E01"), added_to(f"{SSD}/SERIES/Severence/Temporada 2"))
+bot.series_library.similar_shows = similar_shows
+fresh(**dict(LIBRARY, new_series_dir=""))
+check("none without a folder for the series", bot.similar_series_dirs("Severence.S02E01"), [])
+on_disk(f"{BIG}/SERIES/Severance/Season 1")
+fresh(**dict(LIBRARY, auto_mover=True, auto_mover_source=SSD, auto_mover_target=BIG))
+check("one on the big disk is offered on the fast one", bot.similar_series_dirs("Severence.S02E01"), [f"{SSD}/SERIES/Severance/Season 2"])
+
+# With the automatic mover, the library is on the big disk
+on_disk(f"{BIG}/SERIES/The Bear (2022)/Season 1", f"{BIG}/SERIES/Lost", f"{SSD}/SERIES/Lost")
+for new_series_dir in (f"{SSD}/SERIES", f"{BIG}/SERIES"):
+	fresh(**dict(LIBRARY, new_series_dir=new_series_dir, auto_mover=True, auto_mover_source=SSD, auto_mover_target=BIG))
+	check(f"a series on the big disk downloads to the same folder on the fast one ({new_series_dir})", add_auto("The.Bear.S03E01.1080p"),
+		added_to(f"{SSD}/SERIES/The Bear (2022)/Season 3"))
+	check("one on both disks is in one place", add_auto("Lost.S01E01.1080p"), added_to(f"{SSD}/SERIES/Lost"))
+torrent = CLIENT.put("The.Bear.S01E01.1080p", f"{BIG}/SERIES/The Bear (2022)/Season 1")
+check("what the mover took there is where it belongs", bot.series_dirs(torrent.name, exclude_id=torrent.id, current_dir=torrent.download_dir), [])
+fresh(**LIBRARY)
+check("with the mover off the big disk is not looked at", add_auto("The.Bear.S03E01.1080p"), added_to(f"{SSD}/SERIES/The Bear"))
+
+# The list is kept for a while, and a disk that cannot be read is no news
+on_disk(f"{SSD}/SERIES")
+fresh(**LIBRARY)
+check("an empty library", bot.library_dirs("Lost.S01E01"), [])
+os.makedirs(f"{SSD}/SERIES/Lost")
+check("is not listed again at once", bot.library_dirs("Lost.S01E01"), [])
+bot.series_library.clear_cache()
+check("but it is later", bot.library_dirs("Lost.S01E01"), [f"{SSD}/SERIES/Lost"])
+shutil.rmtree(f"{SSD}/SERIES")
+fresh(**LIBRARY)
+check("a library that is not mounted cannot be told", bot.series_library.show_folders(f"{SSD}/SERIES"), None)
+check("and all goes as without it", add_auto("Lost.S01E01.1080p"), added_to(f"{SSD}/SERIES/Lost"))
+check("the root of the container is no library", bot.series_library.show_folders("/"), None)
+on_disk(f"{SSD}/SERIES/Lost (2004)")
+fresh(**dict(LIBRARY, new_series_dir=f"{SSD}/SERIES".lstrip("/")))
+check("a folder written without its slash (Download Station) is found and kept so", bot.library_dirs("Lost.S01E01"),
+	[f"{SSD}/SERIES/Lost (2004)".lstrip("/")])
+
+# The screen of the series tells what is seen, or nothing would
+def series_screen():
+	return bot.build_settings("addSeries")[0]
+
+
+def seen(count):
+	return bot.get_text("LIBRARY_SEEN", count)
+
+
+def unread(folder):
+	return bot.get_text("LIBRARY_UNREAD", folder)
+
+
+on_disk(f"{SSD}/SERIES/Lost", f"{SSD}/SERIES/Andor", f"{SSD}/SERIES/The.Bear.S01.1080p.WEB-GROUP")
+fresh(**LIBRARY)
+check("the series screen counts the ones on the disk", series_screen().endswith("\n\n" + seen(2)), True)
+fresh(**dict(LIBRARY, auto_download=False))
+check("asking for the folder too", seen(2) in series_screen(), True)
+fresh(**dict(LIBRARY, auto_move_series=False))
+check("not with the series saved with the rest", "💽" in series_screen(), False)
+fresh(**dict(LIBRARY, new_series_dir=""))
+check("nor without a folder for them", "💽" in series_screen(), False)
+on_disk(f"{SSD}/SERIES")
+fresh(**LIBRARY)
+check("an empty folder is told as such", seen(0) in series_screen(), True)
+fresh(**dict(LIBRARY, new_series_dir=f"{SSD}/A & B"))
+check("one that cannot be read is named, with no count", series_screen().endswith("\n\n" + unread(f"{SSD}/A &amp; B")), True)
+check("nor a zero that is not known", seen(0) in series_screen(), False)
+on_disk(f"{SSD}/SERIES/Lost", f"{BIG}/SERIES/Lost", f"{BIG}/SERIES/Andor")
+MOVER = dict(auto_mover=True, auto_mover_source=SSD, auto_mover_target=BIG)
+fresh(**LIBRARY, **MOVER)
+check("with the mover, one on both disks counts once", series_screen().endswith("\n\n" + seen(2)), True)
+shutil.rmtree(BIG)
+fresh(**LIBRARY, **MOVER)
+check("and the disk that cannot be read is told apart", series_screen().endswith("\n\n" + seen(1) + "\n" + unread(f"{BIG}/SERIES")), True)
+shutil.rmtree(DISK)
+
 # --- Movies -------------------------------------------------------------------
 MATRIX = "The.Matrix.1999.1080p.BluRay.x264-GROUP"
 fresh(auto_download=True, auto_download_dir="/ssd/DESCARGAS")
@@ -2326,7 +2532,7 @@ for name in ("SERIES_DIR_HINT", "SERIES_SUGGEST_ONE", "SERIES_SUGGEST_MANY", "SE
 			"PLACE_SERIES", "PLACE_MOVIES", "PLACE_REST", "PLACE_WITH_THE_REST", "PLACE_WITH_ITS_EPISODES",
 			"BUTTON_PLACE_SERIES", "BUTTON_PLACE_MOVIES", "BUTTON_PLACE_REST", "PLACE_SERIES_TITLE", "PLACE_MOVIES_TITLE",
 			"PLACE_REST_TITLE", "SETTINGS_PLACE_DIR", "SETTINGS_PLACE_BASE", "SETTINGS_PLACE_ORDER", "SETTINGS_PLACE_EXAMPLE", "BUTTON_PLACE_DIR", "BUTTON_PLACE_BASE",
-			"BUTTON_PLACE_ORDER", "PLACE_SERIES_OFF", "PLACE_SERIES_KNOWN_AUTO", "PLACE_SERIES_KNOWN_ASK", "PLACE_SERIES_NEW_UNSET",
+			"BUTTON_PLACE_ORDER", "PLACE_SERIES_OFF", "PLACE_SERIES_KNOWN_AUTO", "PLACE_SERIES_KNOWN_ASK", "PLACE_SERIES_NEW_UNSET", "LIBRARY_SEEN", "LIBRARY_UNREAD",
 			"PLACE_MOVIES_UNSET", "PLACE_REST_CATEGORY_HELP", "DIR_ORDER_TITLE_SERIES", "DIR_ORDER_TITLE_MOVIE", "DIR_ORDER_SERIES_0",
 			"DIR_ORDER_SERIES_1", "DIR_ORDER_MOVIE_0", "DIR_ORDER_MOVIE_1", "DIR_ORDER_MOVIE_2", "DIR_ORDER_LINE", "DIR_ORDER_CUSTOM",
 			"DIR_ORDER_SERIES_NOTE", "BUTTON_DIR_ORDER_EXAMPLE", "BUTTON_DIR_ORDER_CUSTOM", "DIR_TPL_CURRENT", "DIR_FIELD_TITLE", "DIR_FIELD_YEAR",

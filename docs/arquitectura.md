@@ -33,6 +33,7 @@ Cómo está hecho por dentro el bot original (v1.16.6). Rutas relativas a la ra�
 | `add_queue.py` | 252 | Cola en disco de añadidos que no llegaron al gestor |
 | `tracker_limits.py` | 221 | Reglas de límites por tracker y a qué torrents se aplicaron |
 | `auto_mover.py` | 171 | Decisiones del mover automático (lógica pura, sin E/S) |
+| `series_library.py` | 131 | Carpetas de series que hay en el disco y cuáles se parecen a un título (solo lee; nuestro, no del autor) |
 | `logger.py` | 81 | Log por consola que oculta el token del bot |
 | `torrent_clients/base.py` | 527 | Interfaz común `TorrentClient`, tipos y utilidades |
 | `torrent_clients/factory.py` | 65 | Elige el cliente según `TORRENT_CLIENT` |

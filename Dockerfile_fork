@@ -29,7 +29,7 @@ COPY requirements.txt /app/
 RUN export PIP_BREAK_SYSTEM_PACKAGES=1 && \
     pip3 install --no-cache-dir -Ur /app/requirements.txt
 
-COPY torrent-controller-bot.py bot_settings.py config.py logger.py message_queue.py tracker_limits.py auto_mover.py add_queue.py /app/
+COPY torrent-controller-bot.py bot_settings.py config.py logger.py message_queue.py tracker_limits.py auto_mover.py add_queue.py series_library.py /app/
 COPY torrent_clients /app/torrent_clients
 COPY locale /app/locale
 

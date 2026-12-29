@@ -40,7 +40,7 @@ Control your torrent client from a single place.
 - ✅ Automatic download without asking for the path, with a configurable directory
 - ✅ Automatic rename when adding a torrent, optionally including the subfolders and files it contains and the torrents added outside the bot (can be toggled from the settings)
 - ✅ Replace a previous copy: when the name a download should take already belongs to another torrent, on completion it offers to delete the old one (with its data) and keep the new one, or does it without asking if you turn that on
-- ✅ Series folder: a new episode is offered (or sent straight, if you turn it on) to the folder where the previous ones already are, and a new series can get a folder of its own
+- ✅ Series folder: a new episode is offered (or sent straight, if you turn it on) to the folder where the previous ones already are, and a new series can get a folder of its own. It also finds the series already on the disk, even with none of their torrents left in the manager
 - ✅ Folder templates: the name of the folder of each new series (with a subfolder per season too) and of each movie (for example, all the movies of a year together)
 - ✅ Automatic mover: when the download folder runs out of space, it moves the oldest torrents to another folder with the same layout (for example from an SSD to the disks)
 - ✅ Warning if the torrent you add may not fit on the disk
@@ -167,11 +167,36 @@ Two names are the same series when their titles match ignoring case, accents and
   - A torrent named just after the show (`Twin Peaks`) counts as that series when every video in it is one of its episodes (`1x01 - Twin Peaks.mkv`). Any doubt (a movie inside, extras numbered as episodes, another name) keeps it where it was going.
   - If the manager cannot create the folder (Download Station needs File Station permission), the torrent is downloaded where it was going to go and the message says why.
   - When picking it, the bot marks with ✨ the folders where you already keep your series, and warns if you pick the folder of one series or the folder everything is downloaded to.
-  - If you remove from the manager the torrents of a series you already have on disk, the bot cannot know it exists: the folder it creates takes the name it reads from the torrent, so it is worth matching yours.
+  - If you remove from the manager the torrents of a series you already have on disk, the bot only finds it if it can see your library (see [Series already on the disk](#series-already-on-the-disk)). Otherwise it creates a folder with the name it reads from the torrent.
   <!-- /dockerhub:skip -->
 
 <!-- dockerhub:skip -->
 If you keep seasons in subfolders (`Mad Men/Season 01`), an episode of the next season is offered `Mad Men/Season 02` with the same format, even if that folder does not exist yet. The default download folder and the automatic download one are never offered unless they are named after the series. An auto managed qBittorrent torrent is left alone: its category decides the folder.
+<!-- /dockerhub:skip -->
+
+<!-- dockerhub:skip -->
+### Series already on the disk
+
+The manager only knows the torrents it still has. For the bot to also find the series whose torrents you have removed, let it see your library:
+
+1. Use the image of this fork, `ghcr.io/tolodev87/torrent-controller-bot`: the original one does not include this.
+2. Mount the series folder in the container of the bot, read-only and **under the same path the manager sees**. With the automatic mover, mount the one on the source disk and the one on the target:
+
+   ```yaml
+        volumes:
+            - /path/of/your/choice:/config
+            - /path/on/the/server/SERIES:/media/SERIES:ro
+   ```
+
+3. Pick that folder in `/settings` → 📂 Where it is saved → 📺 Series. The same screen tells how many series the bot sees on the disk, or which folder it cannot read. If it says 0 and you do have series, the mount points somewhere else.
+
+What it does with each episode:
+
+- **A single folder with the same title**: it is used, even if the torrent does not tell the year (`The.Bear.S03E01` goes to `The Bear (2022)`). In automatic mode this needs "Save each series in its folder"; without it, the folder is offered. With season folders inside, it goes to its own, named in the same style as the others.
+- **Several with the same title** (`Doctor Who (1963)` and `Doctor Who (2005)`): you are asked.
+- **Only folders with a similar name** (`The Office (US)` for `The Office`, or a typo): it never picks for you. It offers up to three and "➕ Create a new folder".
+
+It does not recognize translated titles, and folders named like a release (`The.Bear.S02.1080p…`) do not count. A folder created by hand may take two minutes to count. If the library cannot be read, the bot goes by the manager alone.
 <!-- /dockerhub:skip -->
 
 ## Folder templates

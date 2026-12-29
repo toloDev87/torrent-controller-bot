@@ -29,6 +29,7 @@ import auto_mover
 from add_queue import AddQueue, MAX_AGE as ADD_QUEUE_MAX_AGE
 import bot_settings
 import config as _config_module
+import series_library
 import telemetry
 import tracker_limits
 
@@ -2651,13 +2652,20 @@ def mark_button(markup, call):
 				button.text = f"✅ {button.text}"
 
 
-def build_dir_markup(dir_call, write_call, cancel_call, page_parts=None, page=0, suggested=(), current=None):
+def suggested_label(directory, new_dir=None):
+	"""The button of a folder offered first. new_dir is the new one offered
+	next to the ones of the series named alike: told as what it is"""
+	return get_text("BUTTON_SERIES_NEW_DIR") if directory == new_dir else f"✨ {truncate_dir(directory)}"
+
+
+def build_dir_markup(dir_call, write_call, cancel_call, page_parts=None, page=0, suggested=(), current=None, new_dir=None):
 	"""Keyboard with one button per known dir (paginated) + write path + cancel.
 	dir_call receives the dir_id and must return the callback_data.
 	page_parts is the callback prefix that receives the page as last arg.
 	suggested are the folders of the series (see series_dirs): they go first,
 	so they are on the first page whatever the number of favorites.
-	current is the folder in use, marked, and listed even when nothing is in it"""
+	current is the folder in use, marked, and listed even when nothing is in it.
+	new_dir is the one of suggested that would be a new folder, see suggested_label"""
 	markup = InlineKeyboardMarkup(row_width=1)
 	dirs = list(suggested) + [d for d in get_known_dirs() if d not in suggested]
 	if current:
@@ -2671,10 +2679,10 @@ def build_dir_markup(dir_call, write_call, cancel_call, page_parts=None, page=0,
 	page = max(0, min(int(page), pages - 1))
 	start = page * MAX_DIR_BUTTONS
 	for directory in dirs[start:start + MAX_DIR_BUTTONS]:
-		icon = "✨" if directory in suggested else "📂"
+		label = suggested_label(directory, new_dir) if directory in suggested else f"📂 {truncate_dir(directory)}"
 		if current and directory == current:
-			icon = f"✅ {icon}"
-		markup.add(InlineKeyboardButton(f"{icon} {truncate_dir(directory)}", callback_data=dir_call(get_dir_id(directory))))
+			label = f"✅ {label}"
+		markup.add(InlineKeyboardButton(label, callback_data=dir_call(get_dir_id(directory))))
 	if pages > 1 and page_parts:
 		markup.row(*pagination_row(page, pages, *page_parts))
 	markup.add(InlineKeyboardButton(get_text("BUTTON_WRITE_DIR"), callback_data=write_call))
@@ -2689,10 +2697,11 @@ def build_dir_markup(dir_call, write_call, cancel_call, page_parts=None, page=0,
 # found through the other torrents of the manager (see name_parser)
 
 SERIES_SUGGESTIONS_MAX = 2  # Folders offered at most: more would only be noise
+SIMILAR_SERIES_MAX = 3  # The same for the folders on the disk of a series named alike
 
 # Texts that open the block about the series folder at the end of an add
 # message: the buttons under it rebuild the message without that block
-SERIES_BLOCK_KEYS = ("SERIES_SUGGEST_ONE", "SERIES_SUGGEST_MANY", "SERIES_PLACED", "SERIES_PLACED_NEW", "SERIES_MOVING", "MOVIE_PLACED")
+SERIES_BLOCK_KEYS = ("SERIES_SUGGEST_ONE", "SERIES_SUGGEST_MANY", "SERIES_SIMILAR", "SERIES_PLACED", "SERIES_PLACED_NEW", "SERIES_MOVING", "MOVIE_PLACED")
 
 
 # What makes a video an episode when the torrent name does not say it: an
@@ -2799,7 +2808,7 @@ def torrent_series_name(torrent):
 
 def series_candidates(name, exclude_id=None, current_dir=None):
 	"""Folders the series of name already lives in, best first, as (dir, named).
-	Empty when name is not a series, the manager has nothing of it, or they
+	Empty when name is not a series, there is nothing of it, or they
 	could not be looked for (see series_lookup to tell that apart)"""
 	return series_lookup(name, exclude_id, current_dir) or []
 
@@ -2816,12 +2825,17 @@ def series_lookup(name, exclude_id=None, current_dir=None):
 		warning(f"Cannot look for the series folder of {name}: {e}")
 		return None
 	others = []
+	own_folder = None
 	for torrent in torrents:
-		if str(torrent.id) == str(exclude_id) or not torrent.download_dir:
+		if not torrent.download_dir:
+			continue
+		if str(torrent.id) == str(exclude_id):
+			own_folder = new_series_folder_in(download_place(torrent.download_dir), torrent.name)
 			continue
 		others.append((torrent.name, torrent.download_dir, added_timestamp(torrent.added_date)))
 	try:
-		candidates = series_dir_candidates(name, others, known_dirs=bot_settings.get("favorite_dirs") or [],
+		known_dirs = list(bot_settings.get("favorite_dirs") or []) + library_dirs(name, own_folder)
+		candidates = series_dir_candidates(name, others, known_dirs=known_dirs,
 										current_dir=current_dir, generic_dirs=with_and_without_slash(generic_dirs()))
 		return placed_candidates(name, candidates, current_dir)
 	except Exception as e:
@@ -2829,6 +2843,116 @@ def series_lookup(name, exclude_id=None, current_dir=None):
 		# series screens down with it: nothing is suggested instead
 		warning(f"Cannot work out the series folder of {name}: {e}")
 		return None
+
+
+def library_roots():
+	"""The folders on the disk that hold the ones of the series: the folder for
+	new series, where they are downloaded, and with the automatic mover the
+	same one in its target. Empty when there is none set"""
+	base = download_place((bot_settings.get("new_series_dir") or "").strip())
+	if not base:
+		return []
+	roots = [base]
+	if auto_mover_enabled():
+		rule = auto_mover_rule()
+		target = auto_mover.target_dir(base, rule["source"], rule["target"])
+		if target:
+			roots.append(target)
+	return roots
+
+
+def library_status():
+	"""What the bot sees of the library, for the screen of the series: a folder
+	that is not mounted, or mounted under another path, gives no error anywhere
+	else. A series on both disks is one"""
+	seen, unread = set(), []
+	roots = library_roots()
+	for root in roots:
+		shows = series_library.show_folders(root)
+		if shows is None:
+			unread.append(root)
+		else:
+			seen.update(shows)
+	lines = []
+	if len(unread) < len(roots):
+		lines.append(get_text("LIBRARY_SEEN", len(seen)))
+	lines.extend(get_text("LIBRARY_UNREAD", html.escape(root)) for root in unread)
+	return lines
+
+
+def library_dirs(name, own_folder=None):
+	"""The folders on the disk named after the series of name, inside the
+	folder for new series (and the same one in the target of the automatic
+	mover), as the places a torrent of name is put in: its torrents may be
+	long gone from the manager. With season folders inside, the one of its
+	season. own_folder is the one the torrent itself brought, no place for it.
+	Empty when the disk cannot be read: the bot goes by the manager alone"""
+	identity = series_identity(name)
+	roots = library_roots()
+	if not roots or identity is None:
+		return []
+	shows = library_shows(roots)
+	dirs = []
+	for folder, _named in series_dir_candidates(name, [], known_dirs=list(shows)):
+		if own_folder and same_dir(folder, own_folder):
+			continue
+		dirs.append(library_season_dir(folder, shows[folder], identity))
+	return dirs
+
+
+def library_shows(roots):
+	"""The folders of the series on the disk: {the folder, as if it was in the
+	first of roots: where it is, on one disk or both}"""
+	shows = {}
+	for root in roots:
+		for show in series_library.show_folders(root) or []:
+			shows.setdefault(new_series_folder_in(roots[0], show), []).append(new_series_folder_in(root, show))
+	return shows
+
+
+def library_season_dir(folder, paths, identity):
+	"""Where in the folder of a series, which is in paths, a torrent of
+	identity goes: with season folders inside, the one of its season"""
+	season = series_library.season_folder(paths, identity["season"]) if identity["season"] is not None else None
+	return new_series_folder_in(folder, season) if season else folder
+
+
+def similar_series_dirs(name, files=None):
+	"""For a series that is nowhere by its name (see series_lookup), the
+	folders on the disk of the ones named alike, best first, as the places a
+	torrent of name is put in. Only to be offered: The Crown is not The Crow.
+	Empty when there is nothing to ask: no new folder to tell them from, or no
+	video in files"""
+	if new_series_folder(name) is None or not has_video(files):
+		return []
+	try:
+		return _similar_series_dirs(name)
+	except Exception as e:
+		# As in series_lookup: nothing is suggested instead
+		warning(f"Cannot look for the series named like {name}: {e}")
+		return []
+
+
+def _similar_series_dirs(name):
+	identity = series_identity(name)
+	roots = library_roots()
+	shows = library_shows(roots)
+	names = {folder[len(new_series_folder_in(roots[0], "")):]: folder for folder in shows}
+	dirs = []
+	for show in series_library.similar_shows(identity, names):
+		folder = names[show]
+		# One that is the series by its name was left out by series_lookup:
+		# it is the folder the torrent itself brought
+		if _named_after(name, folder):
+			continue
+		directory = library_season_dir(folder, shows[folder], identity)
+		if directory != folder:
+			# Season 01 told how they are named: asked as an episode of that
+			# series, it comes back as the one of this season
+			found = series_dir_candidates(f"{show} S{identity['season']:02d}E01", [], known_dirs=[directory])
+			directory = found[0][0] if found else folder
+		dirs.append(directory)
+	return [d for d, _named in placed_candidates(name, [(d, True) for d in dirs])][:SIMILAR_SERIES_MAX]
 
 
 def placed_candidates(name, candidates, current_dir=None):
@@ -3294,6 +3418,9 @@ def series_target(name, exclude_id=None, current_dir=None, files=None):
 		# A pack of it is there already, named so that it was not found as
 		# the series: the episode joins it, not new
 		return taken[0], False
+	if similar_series_dirs(name, files):
+		# It may be one of them written another way: asked, see series_suggestion
+		return None, False
 	return claim_new_series_folder(target)
 
 
@@ -3441,10 +3568,16 @@ def series_suggestion(torrent, current_dir):
 	if identity is None:
 		return None, None
 	dirs = series_dirs(name, exclude_id=torrent.id, current_dir=current_dir)
+	new_dir = None
 	if not dirs:
-		return None, None
+		dirs = similar_suggestion(torrent, name, current_dir)
+		if not dirs:
+			return None, None
+		new_dir = new_series_folder(name)
 	title = html.escape(identity["title"])
-	if len(dirs) == 1:
+	if new_dir:
+		text = get_text("SERIES_SIMILAR", title, html.escape(new_dir))
+	elif len(dirs) == 1:
 		text = get_text("SERIES_SUGGEST_ONE", html.escape(dirs[0]), title)
 	else:
 		text = get_text("SERIES_SUGGEST_MANY", title)
@@ -3452,9 +3585,25 @@ def series_suggestion(torrent, current_dir):
 	for directory in dirs:
 		markup.add(InlineKeyboardButton(get_text("BUTTON_SERIES_MOVE", truncate_dir(directory)),
 										callback_data=build_call("serMove", torrent.id, get_dir_id(directory))))
+	if new_dir:
+		markup.add(InlineKeyboardButton(suggested_label(new_dir, new_dir), callback_data=build_call("serMove", torrent.id, get_dir_id(new_dir))))
 	markup.add(InlineKeyboardButton(get_text("BUTTON_CANCEL"), callback_data=build_call("serDrop")))
 	count_usage("auto_series_suggestion")
 	return text, markup
+
+
+def similar_suggestion(torrent, name, current_dir):
+	"""similar_series_dirs for a torrent already added. Only where a new series
+	would be moved from (see series_target): not with the series saved with the
+	rest, nor anywhere someone chose to put it. And only when it is known to be
+	nowhere: not already in its folder, nor with a manager that did not tell"""
+	if bot_settings.get("auto_download") and not bot_settings.get("auto_move_series"):
+		return []
+	if current_dir and not any(same_dir(current_dir, d) for d in generic_dirs()):
+		return []
+	files = [path for path, _size, _done in torrent.files] if torrent.files else None
+	dirs = similar_series_dirs(name, files)
+	return dirs if dirs and series_lookup(name, exclude_id=torrent.id) == [] else []
 
 
 def series_placed(torrent_id, title, previous_dir, new=False, text_key=None):
@@ -3895,6 +4044,8 @@ def build_settings_add_series():
 		lines.append(get_text("PLACE_SERIES_KNOWN_AUTO" if automatic else "PLACE_SERIES_KNOWN_ASK"))
 		if automatic and not base:
 			lines.append(get_text("PLACE_SERIES_NEW_UNSET"))
+		if base:
+			lines.extend(["", *library_status()])
 	if automatic:
 		markup.add(toggle_button("auto_move_series", "BUTTON_SETTING_AUTO_MOVE_SERIES"))
 	return "\n".join(lines), settings_nav(markup, back=settings_call("add"))
@@ -4989,19 +5140,27 @@ def pending_series_name(pending):
 
 def add_suggestions(pending, name):
 	"""The folders offered first for a torrent about to be added, with the
-	line that explains them: the folders of its series, or, for a series that
-	has none yet or a movie, the one its folder template makes"""
+	line that explains them and the one of them that would be a new folder, when
+	it has to be told from the rest: the folders of its series, or the ones of
+	the series named alike and a new one, or, for any other series that has none
+	yet or a movie, the one its folder template makes"""
 	series_name = pending_series_name(pending) or name
 	suggested = series_dirs(series_name)
 	if suggested:
-		return suggested, series_hint(series_name, suggested)
-	suggested = template_dirs(series_name, torrent_data_files(pending.get("data")))
-	return suggested, get_text("TEMPLATE_DIR_HINT") if suggested else ""
+		return suggested, series_hint(series_name, suggested), None
+	files = torrent_data_files(pending.get("data"))
+	similar = similar_series_dirs(series_name, files)
+	if similar:
+		new_dir = new_series_folder(series_name)
+		title = series_identity(series_name)["title"]
+		return similar + [new_dir], get_text("SERIES_SIMILAR", html.escape(title), html.escape(new_dir)), new_dir
+	suggested = template_dirs(series_name, files)
+	return suggested, get_text("TEMPLATE_DIR_HINT") if suggested else "", None
 
 
 def ask_download_dir(chat_id, pending_id, name, thread_id=None, message_id=None, dir_page=0):
 	pending = get_pending_torrent(pending_id) or {}
-	suggested, hint = add_suggestions(pending, name)
+	suggested, hint, new_dir = add_suggestions(pending, name)
 	markup = build_dir_markup(
 		dir_call=lambda dir_id: build_call("addTo", pending_id, dir_id),
 		write_call=build_call("addNewDir", pending_id),
@@ -5009,6 +5168,7 @@ def ask_download_dir(chat_id, pending_id, name, thread_id=None, message_id=None,
 		page_parts=("addDirPage", pending_id),
 		page=dir_page,
 		suggested=suggested,
+		new_dir=new_dir,
 	)
 	text = get_text("ADD_ASK_DIR", html.escape(name))
 	if hint:
@@ -5024,7 +5184,7 @@ def ask_add_category(chat_id, pending_id, name, thread_id=None, message_id=None,
 	so it is asked first; picking a folder by hand is still one button away,
 	and the folder of the series, when there is one, is offered before anything"""
 	pending = get_pending_torrent(pending_id) or {}
-	suggested, hint = add_suggestions(pending, name)
+	suggested, hint, new_dir = add_suggestions(pending, name)
 	markup = build_category_markup(
 		cat_call=lambda cat_id: build_call("addCat", pending_id, cat_id),
 		cancel_call=build_call("cancelAdd", pending_id),
@@ -5033,7 +5193,7 @@ def ask_add_category(chat_id, pending_id, name, thread_id=None, message_id=None,
 					callback_data=build_call("addDirPage", pending_id, 0))],
 		page_parts=("addCatPage", pending_id),
 		page=cat_page,
-		lead_rows=[InlineKeyboardButton(f"✨ {truncate_dir(directory)}", callback_data=build_call("addTo", pending_id, get_dir_id(directory)))
+		lead_rows=[InlineKeyboardButton(suggested_label(directory, new_dir), callback_data=build_call("addTo", pending_id, get_dir_id(directory)))
 				for directory in suggested],
 	)
 	text = get_text("ADD_ASK_CATEGORY", html.escape(name))

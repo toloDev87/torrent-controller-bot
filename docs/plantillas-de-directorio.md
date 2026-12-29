@@ -74,8 +74,41 @@ en el idioma del bot. En «Personalizado»:
   se descarga en la misma del origen (`/ssd/SERIES/The Bear`), y el mover lo lleva después.
   Una serie con episodios en los dos discos cuenta como un solo sitio.
 
+## Las series que ya están en el disco
+
+Además del gestor y las favoritas, el bot mira las carpetas que hay dentro de la carpeta
+de series (y, con el mover automático, en la equivalente del destino). Así encuentra una
+serie cuyos torrents ya se borraron.
+
+- **Hace falta montar la biblioteca** en el contenedor del bot (ver
+  [instalación](instalacion-y-configuracion.md)). Si no puede leerla, decide solo con el
+  gestor, como antes.
+- **Se comprueba en 📺 Series:** la pantalla dice cuántas series ve en el disco, o qué
+  carpeta no puede leer. Un 0 con la biblioteca llena es que el montaje apunta a otro sitio.
+- **Mismo título, con o sin año:** si hay una sola carpeta, la usa. Si hay varias
+  (`Doctor Who (1963)` y `(2005)`), pregunta. También si hay duplicadas de antes
+  (`The Bear` y `The Bear (2022)`): preguntará hasta que se unan.
+- **Nombre parecido** (`The Office US` y `The Office`, una errata, el mismo título con otro
+  año): nunca se elige sola. En automático se descarga en la carpeta general y el mensaje
+  ofrece hasta tres carpetas, «➕ Crear carpeta nueva» y cancelar; en «Preguntarme», salen las
+  primeras. Se comparan sin tildes, signos, artículo inicial ni país final (`US`, `UK`), y con
+  otros números en el título no son la misma. **Límites:** pregunta en cada episodio si se elige
+  una parecida, y puede preguntar de más con series que se llevan una letra (`The Crown` y
+  `The Crow`). No reconoce títulos traducidos.
+- **Temporadas:** usa la carpeta de esa temporada o le da el mismo estilo de nombre que a
+  las demás (`Season 01` → `Season 03`). Si no hay ninguna, manda la plantilla.
+- **No cuentan** las carpetas con nombre de descarga (`The.Bear.S02.1080p…`), las ocultas
+  ni las del NAS (`@eaDir`, `#recycle`).
+- La lista se guarda dos minutos: una carpeta creada a mano puede tardar eso en contar.
+
 ## Código
 
+- Carpetas del disco: `series_library.py` (solo lee), `library_roots` (dónde mirar),
+  `library_dirs`, que las pasa a `series_lookup` como si fueran favoritas, y
+  `library_status`, el aviso de 📺 Series.
+- Parecidas: `similar_shows` y `SIMILAR_RATIO` (el listón, 0,86) en `series_library.py`;
+  `similar_series_dirs` las pasa a carpetas, `series_target` no crea carpeta si las hay, y las
+  ofrecen `series_suggestion` (al añadir) y `add_suggestions` (al preguntar).
 - Dónde va cada descarga: `auto_place` (la vía única), `placed_candidates` (temporadas y
   mover sobre lo que da `name_parser`), `download_place` (mover), `item_folder_parent` y
   `place_in_parent_later` (carpeta propia del torrent), `external_place` y
@@ -89,8 +122,9 @@ en el idioma del bot. En «Personalizado»:
   `dirTpl*`.
 - `bot_settings.py`: `new_series_template`, `movie_dir`, `movie_dir_template`.
 - `locale/*.json`: textos nuevos en los dos idiomas. Se quitan los del menú viejo.
-- `test_series_dirs.py`: sección «4. FOLDER TEMPLATES» (la batería entera, 930
+- `test_series_dirs.py`: sección «4. FOLDER TEMPLATES» (la batería entera, 1.012
   comprobaciones). Cambian varias pruebas del autor: las de las pantallas de ajustes de
   esta parte y la del interruptor de lo añadido fuera.
-- `README.md` y `README.en.md`: apartado «Plantillas de carpeta» y línea en la lista.
+- `README.md` y `README.en.md`: apartados «Plantillas de carpeta» y «Series que ya están en el
+  disco», y sus líneas en la lista.
 - Sin tocar `VERSION` ni la telemetría, y sin tocar `name-parser`.

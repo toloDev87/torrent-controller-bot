@@ -18,7 +18,7 @@ en Docker Hub. Las releases dicen en «🧪 Probado con» qué probó a mano y c
 | `test_auto_mover.py` | 818 | Las decisiones de `auto_mover.py` y el mover dentro del bot con un cliente falso |
 | `test_monitor.py` | 2.571 | El monitor: completados, errores, externos, reinicios del gestor, verificaciones… |
 | `test_callbacks.py` | 2.638 | Recorre **todas las pantallas** alcanzables desde el panel y comprueba que ningún botón pasa de 64 bytes (Telegram rechaza el teclado entero si uno se pasa) |
-| `test_series_dirs.py` | 1.826 | Detección de series en `name_parser` y la carpeta de la serie en el bot |
+| `test_series_dirs.py` | 2.556 | Detección de series en `name_parser` y la carpeta de la serie en el bot |
 
 ## Contra gestores reales (opcionales)
 
@@ -74,3 +74,6 @@ LOCALE_PATH=./locale .venv/bin/python test_callbacks.py
   inglés ya pasan; con `LANGUAGE=EN` solo quedan los fallos del autor (uno en
   `test_callbacks` y otro en `test_monitor`, que esperan `T1`/`T2` y salen `S1`/`S2`).
   Sin probar contra gestores reales.
+- **29 dic 2026 (series en el disco):** las seis pasan. `test_series_dirs` sube a 1.012
+  comprobaciones; las nuevas usan carpetas reales en un directorio temporal. Sin probar en
+  Telegram ni construir la imagen.

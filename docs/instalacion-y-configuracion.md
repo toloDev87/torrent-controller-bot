@@ -79,6 +79,10 @@ services:
 
 - **Gestor en la misma máquina, fuera de Docker**: `TORRENT_CLIENT_HOST=host.docker.internal`
   y, en Linux, `extra_hosts: ["host.docker.internal:host-gateway"]`.
+- **Biblioteca de series (opcional, solo en nuestra versión)**: para que el bot encuentre
+  las series que ya no están en el gestor, montar la carpeta de series en solo lectura y
+  **con la misma ruta que ve el gestor**: `- /ruta/en/el/servidor/SERIES:/media/SERIES:ro`.
+  Con el mover automático, montar la del origen y la del destino.
 - **Salud del contenedor**: la imagen trae un *healthcheck* que marca el contenedor
   como enfermo si Telegram lleva 10 minutos sin responder (el bot toca el archivo
   `/tmp/torrent-controller-bot.heartbeat` en cada consulta).

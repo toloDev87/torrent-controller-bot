@@ -77,3 +77,10 @@ LOCALE_PATH=./locale .venv/bin/python test_callbacks.py
 - **29 dic 2026 (series en el disco):** las seis pasan. `test_series_dirs` sube a 1.012
   comprobaciones; las nuevas usan carpetas reales en un directorio temporal. Con la
   imagen publicada, probado también en Telegram con Transmission.
+- **29 dic 2026 (año entre corchetes):** las seis pasan; `test_series_dirs` sube a 1.021
+  comprobaciones. **Primera vez contra un Transmission real** (4.1.5, de usar y tirar, en un
+  Mac): pasan `test_bot_live` (7) y `test_clients_live` (35; sin la parte de torrents con
+  datos, que pide `TCB_LIVE_TRANSMISSION_EXEC`). Además, con películas de mentira descargadas
+  de verdad, se comprobaron en el disco el modo automático, Deshacer, «Preguntarme», las
+  subcarpetas y lo añadido fuera del bot. Sin Docker: `brew fetch --deps transmission-cli` y
+  extraer los paquetes en una carpeta temporal, sin instalar.

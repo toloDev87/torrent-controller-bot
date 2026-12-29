@@ -2258,7 +2258,12 @@ bot_settings.set("movie_dir_template", "{año}/{titulo} ({año})")
 check("or each one in a folder inside the one of its year", add_auto(MATRIX), [("add_torrent", "/media/PELIS/1999/The Matrix (1999)", None)])
 check("a title a folder cannot carry", bot.movie_target("Mission: Impossible 1996 1080p BluRay")[0],
 	"/media/PELIS/1996/Mission Impossible (1996)")
-for not_movie in ("Some.Movie.1080p.BluRay", "Pink Floyd - The Wall (1979) [FLAC]", "Sapiens (2014) [EPUB]", "Cyberpunk.2077-GOG",
+for bracketed, folder in (("La sociedad de la nieve [2023] [WEB-DL 1080p]", "2023/La sociedad de la nieve (2023)"),
+				("Dune [2021][1080p]", "2021/Dune (2021)"), ("Blade Runner 2049 [2017] [1080p]", "2017/Blade Runner 2049 (2017)"),
+				("Dune (2021) [2024] [1080p]", "2021/Dune (2021)")):
+	check(f"{bracketed}: a year in square brackets counts", bot.movie_target(bracketed)[0], f"/media/PELIS/{folder}")
+for not_movie in ("Pink Floyd - The Wall [1979] [FLAC]", "Saga [1999] [2005] [1080p]", "Severance [2022] S02E01 [1080p]",
+				"Saga (2001-2003) [1080p]", "Saga (2001-2003) [2010] [1080p]", "Some.Movie.1080p.BluRay", "Pink Floyd - The Wall (1979) [FLAC]", "Sapiens (2014) [EPUB]", "Cyberpunk.2077-GOG",
 				"Movies.1999-2005.1080p.BluRay", "Severance.S02E01.1080p", "The.Bear.S01-S03.1080p", "magnet"):
 	check(f"{not_movie} gets no movie folder", bot.movie_target(not_movie), (None, None))
 check("a series goes nowhere new without its own setting", add_auto("Severance.S02E01.1080p"), [("add_torrent", "/ssd/DESCARGAS", None)])

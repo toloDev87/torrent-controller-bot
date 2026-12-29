@@ -51,7 +51,8 @@ en el idioma del bot. En «Personalizado»:
   temporada siguiente va al lado (`Temporada 4`); un pack de varias temporadas, a la
   carpeta de la serie. Una serie que ya tiene carpeta sigue yendo a ella.
 - **Películas:** solo lo que es película sin dudas (año + vídeo; en un magnet, el nombre
-  tiene que decir resolución, origen o códec). Mensaje con ↩️ Deshacer.
+  tiene que decir resolución, origen o códec). El año vale también entre corchetes
+  (`Dune [2021] [1080p]`). Mensaje con ↩️ Deshacer.
 - **A mano:** la carpeta de la plantilla sale la primera, con ✨.
 - **Carpeta propia del torrent:** si la última carpeta de la plantilla es la de la película
   (lleva `{titulo}`) o la de la temporada de un pack de una sola temporada, y el torrent

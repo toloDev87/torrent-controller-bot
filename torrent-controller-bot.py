@@ -3166,6 +3166,8 @@ DIR_TEMPLATE_PRESETS = {
 }
 DIR_TEMPLATE_SCREENS = {"series": "addSeries", "movie": "addMovies"}  # Settings screen of each kind
 _MOVIE_YEAR = re.compile(r"(19|20)\d\d")
+_BRACKETED_YEAR = re.compile(r"\[((?:19|20)\d\d)\]")
+_ROUND_YEAR = re.compile(r"\((19|20)\d\d")  # Also the start of a range, (2001-2003)
 _TEMPLATE_TOKEN = re.compile(r"\{\s*([^{}.]+?)\s*(\.\d+)?\s*\}")
 
 
@@ -3260,6 +3262,11 @@ def movie_fields(name, files=None):
 	if not name or series_identity(name) is not None:
 		return None
 	try:
+		# The parser drops what is in square brackets, the year too: "Dune
+		# [2021] [1080p]". Two of them are a doubt, and one in round
+		# brackets is the year already
+		if len(_BRACKETED_YEAR.findall(name)) == 1 and not _ROUND_YEAR.search(name):
+			name = _BRACKETED_YEAR.sub(r"(\1)", name)
 		fields = parse_metadata(name)
 	except Exception:
 		return None

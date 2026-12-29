@@ -12,7 +12,7 @@
 ![Github last-commit](https://img.shields.io/github/last-commit/dgongut/torrent-controller-bot)
 ![Github last-commit](https://badgen.net/github/license/dgongut/torrent-controller-bot)
 
-<img src="https://raw.githubusercontent.com/dgongut/pictures/main/torrent-controller-bot/torrent-controller-bot.png" width="150">
+<img src="icon.jpeg" width="150">
 
 Control your torrent client from a single place.
 
@@ -66,7 +66,7 @@ Before starting the container you need your own Telegram bot and your user ident
 2. BotFather will give you the bot token. Save it: it goes in the `TELEGRAM_TOKEN` variable.
 3. To find out your own chat ID (needed for `TELEGRAM_ADMIN`), talk to [@MissRose_bot](https://t.me/MissRose_bot) and send `/id`. It will reply with a number, that is your ID.
 4. *(Optional)* If you are going to use the bot inside a group, add it, make it an administrator and get the group chat ID the same way; that value goes in `TELEGRAM_GROUP`.
-5. *(Optional)* If you want to set the official icon for the bot, download the high-resolution image [here](https://raw.githubusercontent.com/dgongut/pictures/main/torrent-controller-bot/torrent-controller-bot.png) and send it to [@BotFather](https://t.me/BotFather) using the `/setuserpic` option.
+5. *(Optional)* If you want to set the icon for the bot, download the high-resolution image [here](https://raw.githubusercontent.com/toloDev87/torrent-controller-bot/main/icon.jpeg) and send it to [@BotFather](https://t.me/BotFather) using the `/setuserpic` option.
 
 ## Available commands
 
